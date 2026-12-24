@@ -30,7 +30,7 @@ function heat(value: N): CSSProperties {
 }
 
 export function Matrix({ symbols, values, pick, picked }: { symbols: string[]; values: N[][]; pick?: (a: string, b: string) => void; picked?: string }) {
-  const show = (v: N) => (v === null ? NONE : num(v));
+  const show = (v: N) => (v === null ? NONE : num(Math.round(v * 100) / 100 || 0));
   return (
     <>
       <div className="da-wrap" tabIndex={0} role="region" aria-label="Correlation table">

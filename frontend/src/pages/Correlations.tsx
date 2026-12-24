@@ -22,27 +22,42 @@ export default function Correlations() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const [pair, setPair] = useState("");
+  const [line, setLine] = useState<Comparison["rolling"]>();
+  const [lineError, setLineError] = useState("");
   useEffect(() => { document.title = "Correlations | Analystick"; }, []);
   useEffect(() => { setText(now.symbols); }, [now.symbols]);
   useEffect(() => {
     const stop = new AbortController();
     setBusy(true); setError("");
     correlations(new URLSearchParams(query), stop.signal).then(
-      (r) => { setResult(r); setPair(`${r.symbols[0]}/${r.symbols[1]}`); setBusy(false); },
+      (r) => { setResult(r); setPair(`${r.rolling.a}/${r.rolling.b}`); setLine(r.rolling); setBusy(false); },
       (e: Error) => { if (!stop.signal.aborted) { setResult(undefined); setError(e.message); setBusy(false); } },
     );
     return () => stop.abort();
   }, [query]);
 
+  // The history of a pair is loaded only when it is chosen, so the table can be of any size.
+  useEffect(() => {
+    if (!result || !pair) return;
+    setLineError("");
+    if (pair === `${result.rolling.a}/${result.rolling.b}`) { setLine(result.rolling); return; }
+    const stop = new AbortController();
+    const [a, b] = pair.split("/");
+    const only = new URLSearchParams(query);
+    only.set("symbols", `${a},${b}`);
+    setLine(undefined);
+    correlations(only, stop.signal).then((r) => setLine(r.rolling), (e: Error) => { if (!stop.signal.aborted) setLineError(e.message); });
+    return () => stop.abort();
+  }, [pair, result, query]);
+
   const go = (change: Partial<typeof now>) => setParams({ ...now, symbols: text, ...change }, { preventScrollReset: true });
   const submit = (event: FormEvent) => { event.preventDefault(); go({}); };
-  const line = result?.rolling.find((r) => `${r.a}/${r.b}` === pair);
   return (
     <div className="page">
       <h1 className="main-title">Correlations</h1>
       <p className="lead">See which investments really move together, and which only have different names.</p>
       <form className="card checker" onSubmit={submit}>
-        <label>Symbols, 2 to 8 (stocks, funds or BTC-USD)<input value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="characters" spellCheck={false} /></label>
+        <label>Symbols (stocks, funds or BTC-USD)<input value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="characters" spellCheck={false} /></label>
         <label>Returns<select value={now.basis} onChange={(e) => go({ basis: e.target.value })}><option value="monthly">Monthly</option><option value="daily">Daily</option></select></label>
         <label>Period<select value={now.years} onChange={(e) => go({ years: e.target.value })}><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option></select></label>
         <label>Rolling window<select value={now.window} onChange={(e) => go({ window: e.target.value })}><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option></select></label>
@@ -54,11 +69,12 @@ export default function Correlations() {
       {result && (
         <div style={{ opacity: busy ? 0.5 : 1 }}>
           <Section id="table" title="Correlation table" learn={["correlation"]} intro={`${result.count} ${result.basis} returns, ${result.from} to ${result.to}. The symbol with the shortest history sets the start.`}>
+            {result.missing.length > 0 && <p className="error" role="status">No price history was found for {result.missing.join(", ")}, so it was left out.</p>}
             <div className="stats"><Stat label="Average correlation" value={num(result.average)} note={(result.average ?? 0) >= 0.7 ? "Almost one bet" : (result.average ?? 0) >= 0.3 ? "Some diversification" : "Real diversification"} learn="correlation" /></div>
             <Matrix symbols={result.symbols} values={result.correlation} picked={pair} pick={(a, b) => setPair(`${a}/${b}`)} />
           </Section>
-          <Section id="rolling" title="How it changed over time" learn={["correlation"]} intro="Click any number in the table to choose a pair.">
-            {line && line.points.length > 1
+          <Section id="rolling" title="How it changed over time" learn={["correlation"]} intro="Click any number in the table to choose a pair. A pair uses all the history it has in the chosen period.">
+            {lineError ? <p className="error" role="alert">{lineError}</p> : !line ? <p className="muted">Calculating {pair.replace("/", " and ")}</p> : line.points.length > 1
               ? <TimeLines title={`${line.a} and ${line.b}: correlation over the ${result.window} months before each date`} rows={line.points} x="date" keys={[["value", "Correlation"]]} format={(v) => num(v)} domain={[-1, 1]} />
               : <p>There is not enough history for this window. Choose a shorter window or a longer period.</p>}
           </Section>

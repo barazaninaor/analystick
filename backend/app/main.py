@@ -150,9 +150,9 @@ def model_portfolios() -> dict:
 
 @app.get("/api/correlations", dependencies=[Depends(auth.current_user)])
 def correlations(symbols: str, basis: Literal["monthly", "daily"] = "monthly", years: Literal["3", "5", "10"] = "10", window: Literal["12", "24", "36"] = "36") -> dict:
-    names = list(dict.fromkeys(parse_symbol(s) for s in symbols.replace(",", " ").split()[:50]))
-    if not 2 <= len(names) <= portfolios.MAX_SYMBOLS:
-        raise HTTPException(400, f"Enter 2 to {portfolios.MAX_SYMBOLS} different symbols.")
+    names = list(dict.fromkeys(parse_symbol(s) for s in symbols.replace(",", " ").split()))
+    if len(names) < 2:
+        raise HTTPException(400, "Enter at least two different symbols.")
     try:
         return portfolios.compare(names, basis, int(years), int(window))
     except sources.NotFound as error:

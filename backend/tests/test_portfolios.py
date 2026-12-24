@@ -69,7 +69,10 @@ def test_compare(monkeypatch):
     monkeypatch.setattr(P, "_history", lambda s: pd.Series(np.exp(np.cumsum(prices[s])), index=dates) if s in prices else None)
     result = P.compare(["A", "TWIN", "B"], "daily", 3, 12)
     assert result["correlation"][0][1] == 1 and abs(result["correlation"][0][2]) < 0.15
-    assert result["count"] == 756 and len(result["rolling"]) == 3
+    assert result["count"] == 756 and result["rolling"]["b"] == "TWIN"
+    assert {p["value"] for p in result["rolling"]["points"]} == {1}
     assert P.compare(["A", "B"], "monthly", 5, 36)["count"] == 60
+    partly = P.compare(["A", "NOPE", "B"], "daily", 3, 12)
+    assert partly["symbols"] == ["A", "B"] and partly["missing"] == ["NOPE"]
     with pytest.raises(P.sources.NotFound):
         P.compare(["A", "NOPE"], "daily", 3, 12)

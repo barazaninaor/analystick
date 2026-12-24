@@ -125,5 +125,6 @@ export interface Portfolio {
 export interface PortfolioReport { month: string; groups: { id: string; title: string; intro: string }[]; portfolios: Portfolio[] }
 export interface Comparison {
   symbols: string[]; basis: "monthly" | "daily"; from: string; to: string; count: number; window: number; correlation: N[][]; average: N;
-  assets: (Risk & { symbol: string })[]; rolling: { a: string; b: string; points: { date: string; value: number }[] }[];
+  assets: (Risk & { symbol: string })[]; missing: string[];
+  rolling: { a: string; b: string; points: { date: string; value: number }[] };
 }

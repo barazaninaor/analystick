@@ -101,6 +101,8 @@ def test_portfolios_and_correlations(monkeypatch):
     assert client.get("/api/correlations?symbols=spy, gld,SPY&years=5").status_code == 200
     assert seen == [(["SPY", "GLD"], "monthly", 5, 36)]
     assert client.get("/api/correlations?symbols=SPY").status_code == 400
+    assert client.get("/api/correlations?symbols=" + ",".join(f"S{i}" for i in range(120))).status_code == 200
+    assert len(seen[-1][0]) == 120
     assert client.get("/api/correlations?symbols=A,B&years=7").status_code == 422
     main.app.dependency_overrides.clear()
     assert client.get("/api/portfolios").status_code in (401, 503)

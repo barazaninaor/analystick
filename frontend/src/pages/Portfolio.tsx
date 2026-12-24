@@ -47,7 +47,7 @@ export default function PortfolioPage() {
       <Section id="correlation" title="Do the parts move together?" learn={["correlation"]}
         intro={`The average correlation is ${num(s.average_correlation)}. ${average >= 0.7 ? "The parts move almost as one, so this is close to a single bet." : average >= 0.3 ? "The parts help each other to some degree." : "The parts move for different reasons, which is real diversification."} Mixing them removed ${pct(s.risk_removed, 0)} of the volatility. The correlation of the whole portfolio with the S&P 500 is ${num(s.with_market)}.`}>
         <Matrix symbols={symbols} values={p.correlation} />
-        <Link className="btn small" to={`/correlations?symbols=${symbols.slice(0, 8).join(",")}`}>See how it changed over time</Link>
+        <Link className="btn small" to={`/correlations?symbols=${symbols.join(",")}`}>See how it changed over time</Link>
       </Section>
 
       <h2 className="group-title">Others with the same goal</h2>

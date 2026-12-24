@@ -29,7 +29,6 @@ SNAPSHOT = Path(__file__).with_name("portfolio_snapshot.json")
 MONTHS = 120
 BENCHMARK, CASH = "SPY", "BIL"
 KEY = "portfolios:data:v1"
-MAX_SYMBOLS = 8
 YEARLY = {"monthly": 12, "daily": 252}
 _refreshing = threading.Lock()
 _retry_at = 0.0
@@ -205,34 +204,38 @@ def report() -> dict[str, Any]:
 
 
 def compare(symbols: list[str], basis: str, years: int, window: int) -> dict[str, Any]:
-    """Correlation of any symbols. `window` is the length of the rolling correlation in months."""
-    with ThreadPoolExecutor(4) as pool:
+    """Correlation of any number of symbols. Unknown ones are skipped and listed in `missing`.
+
+    `rolling` is for the first pair only: the page asks for another pair by sending just those two.
+    `window` is its length in months.
+    """
+    with ThreadPoolExecutor(6) as pool:
         histories = list(pool.map(_history, symbols))
     missing = [s for s, h in zip(symbols, histories) if h is None]
-    if missing:
+    if len(symbols) - len(missing) < 2:
         raise sources.NotFound(", ".join(missing))
+    symbols = [s for s in symbols if s not in missing]
+    histories = [h for h in histories if h is not None]
     per_year = YEARLY[basis]
     if basis == "monthly":
         histories = [month_ends(h, last_month()) for h in histories]
     # only dates on which all of them have a price
     levels = pd.concat(histories, axis=1, join="inner", keys=symbols).iloc[-years * per_year - 1:]
     if len(levels) < per_year + 1:
-        raise ValueError("These symbols share less than one year of prices.")
+        youngest = max(zip(symbols, histories), key=lambda pair: pair[1].index[0])[0]
+        raise ValueError(f"These symbols share less than one year of prices. {youngest} has the shortest history, so try without it.")
     values = levels.to_numpy(dtype=float)
     returns = pd.DataFrame(values[1:] / values[:-1] - 1, columns=symbols)
     dates = [str(d)[:10] for d in levels.index]
     span = window * per_year // 12
     matrix = correlation(returns.to_numpy())
     step = max(1, len(returns) // 250)
-    rolling = []
-    for i, a in enumerate(symbols):
-        for b in symbols[i + 1:]:
-            line = returns[a].rolling(span).corr(returns[b])
-            points = [{"date": dates[k + 1], "value": round(float(line[k]), 3)} for k in range(len(line) - 1, -1, -step) if math.isfinite(line[k])]
-            rolling.append({"a": a, "b": b, "points": points[::-1]})
+    line = returns[symbols[0]].rolling(span).corr(returns[symbols[1]])
+    points = [{"date": dates[k + 1], "value": round(float(line[k]), 3)} for k in range(len(line) - 1, -1, -step) if math.isfinite(line[k])]
     return {
         "symbols": symbols, "basis": basis, "from": dates[0], "to": dates[-1], "count": len(returns), "window": window,
-        "correlation": matrix, "average": average_pair(matrix), "rolling": rolling,
+        "correlation": matrix, "average": average_pair(matrix), "missing": missing,
+        "rolling": {"a": symbols[0], "b": symbols[1], "points": points[::-1]},
         "assets": [{"symbol": s, **{k: v for k, v in describe(values[:, i], per_year).items() if k in ("cagr", "volatility", "worst_fall")}} for i, s in enumerate(symbols)],
     }
 
