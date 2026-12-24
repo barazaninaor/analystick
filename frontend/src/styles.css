@@ -284,3 +284,21 @@ textarea { width: 100%; margin-top: 8px; background: #0b0c10; border: 1px solid 
   .footer { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.filters button { background: none; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+.filters button:hover { border-color: var(--cyan); } .filters button[aria-pressed="true"] { background: rgba(0, 210, 255, .18); border-color: var(--cyan); color: #fff; }
+.portfolio { display: flex !important; flex-direction: column; padding: 22px; } .portfolio p { flex: 1; font-size: 15px; }
+.split { display: flex; gap: 2px; height: 8px; margin: 12px 0 8px; } .split i { background: #00a3cc; border-radius: 2px; min-width: 2px; }
+.mix { font-size: 13px; color: var(--muted); }
+.quick { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px; margin: 14px 0 0; }
+.quick dt { font-size: 12px; color: var(--muted); } .quick dd { margin: 0; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sort { background: none; border: 0; padding: 4px 0; font-weight: 600; cursor: pointer; } .sort:hover, .sort[aria-pressed="true"] { color: #58a6ff; }
+.heat td { text-align: center; color: #fff; min-width: 64px; } .heat thead th:not(:first-child) { text-align: center; } .heat tbody tr:hover > td { filter: brightness(1.2); }
+.heat td button { background: none; border: 0; width: 100%; padding: 4px 0; cursor: pointer; } .heat td button[aria-pressed="true"] { outline: 2px solid #fff; border-radius: 4px; }
+.what { display: block; font-size: 12px; color: #8b949e; font-weight: 400; white-space: normal; min-width: 170px; }
+.watch { border-left: 4px solid #fbb315; background: #0d1117; border-radius: 8px; padding: 12px 18px; }
+.checker { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: end; } .checker label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.checker label:first-child { flex: 1 1 320px; } .checker :is(input, select) { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; color: #fff; width: 100%; }
+@media (max-width: 1000px) { .nav-links { gap: 8px; } .nav-links :is(a, button) { font-size: 16px; padding: 6px 8px; } }
+@media (max-width: 768px) { .filters button { padding: 9px 14px; } .portfolio { padding: 18px 16px; } .checker select { font-size: 16px; } }

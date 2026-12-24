@@ -8,6 +8,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,7 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import analysis, auth, sources
+from . import analysis, auth, portfolios, sources
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -138,6 +139,24 @@ def dcf(symbol: str, changes: Changes) -> dict:
     analyze(name)  # reports a bad symbol the same way as the main page
     try:
         return analysis.custom_dcf(name, changes.model_dump(exclude_none=True))
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None
+
+
+@app.get("/api/portfolios", dependencies=[Depends(auth.current_user)])
+def model_portfolios() -> dict:
+    return portfolios.report()
+
+
+@app.get("/api/correlations", dependencies=[Depends(auth.current_user)])
+def correlations(symbols: str, basis: Literal["monthly", "daily"] = "monthly", years: Literal["3", "5", "10"] = "10", window: Literal["12", "24", "36"] = "36") -> dict:
+    names = list(dict.fromkeys(parse_symbol(s) for s in symbols.replace(",", " ").split()[:50]))
+    if not 2 <= len(names) <= portfolios.MAX_SYMBOLS:
+        raise HTTPException(400, f"Enter 2 to {portfolios.MAX_SYMBOLS} different symbols.")
+    try:
+        return portfolios.compare(names, basis, int(years), int(window))
+    except sources.NotFound as error:
+        raise HTTPException(404, f"No price history was found for {error}.") from None
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
 

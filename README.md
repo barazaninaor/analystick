@@ -37,6 +37,8 @@ npm --prefix ../frontend test
 
 The company list behind the search suggestions refreshes itself: GitHub downloads it from the SEC every Sunday, checks it,
 publishes it and commits it. Run `git pull` before you change code. To refresh at once: GitHub, Actions, "Publish site to GitHub Pages", Run workflow.
+The model portfolios are listed in `backend/app/portfolio_list.py`. `python -m app.portfolios` (inside `backend`) stores fresh monthly prices for them;
+the server also updates itself after every completed month. After adding a symbol, run it once.
 `python -m app.reference` (inside `backend`) refreshes the stored copy of the market tables, used when the live pages are down.
 
 ## Deploy

@@ -118,6 +118,31 @@ export function PriceChart({ prices, symbol, format }: { prices: NonNullable<Rep
   );
 }
 
+const month = (iso: string) => new Date(`${iso.slice(0, 7)}-01T00:00:00`).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+
+/** Lines over time. `keys` maps a field to its name in the legend. */
+export function TimeLines({ title, rows, x, keys, format, domain }: { title: string; rows: object[]; x: string; keys: [string, string][]; format: (v: number) => string; domain?: [number, number] }) {
+  // one mark for each year
+  const dates = rows.map((row) => String((row as Record<string, unknown>)[x]));
+  const ticks = dates.filter((d, i) => i > 0 && d.slice(0, 4) !== dates[i - 1].slice(0, 4));
+  return (
+    <figure className="chart">
+      <figcaption>{title}</figcaption>
+      <Legend names={keys.map(([, name]) => name)} />
+      <ResponsiveContainer width="100%" height={280}>
+        <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke={GRID} />
+          <XAxis dataKey={x} tick={AXIS} tickLine={false} axisLine={{ stroke: "#33363b" }} ticks={ticks} minTickGap={16} tickFormatter={(d: string) => d.slice(0, 4)} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={52} domain={domain ?? ["auto", "auto"]} tickFormatter={format} />
+          <Tooltip cursor={{ stroke: "#5b6068" }} content={(p) => <Tip {...p} format={format} title={month} />} />
+          {domain && <ReferenceLine y={0} stroke="#6b7280" />}
+          {keys.map(([key, name], i) => <Line key={key} dataKey={key} name={name} stroke={SERIES[i]} strokeWidth={2} dot={false} isAnimationActive={false} />)}
+        </LineChart>
+      </ResponsiveContainer>
+    </figure>
+  );
+}
+
 /** Horizontal bars for values that can be positive or negative. */
 export function SignedBars({ title, items, format }: { title: string; items: { name: string; value: N }[]; format: (v: number) => string }) {
   const data = items.filter((i) => i.value !== null && i.value !== 0);

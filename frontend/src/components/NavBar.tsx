@@ -18,6 +18,8 @@ export function NavBar() {
       </button>
       <div className={`nav-links ${open ? "open" : ""}`}>
         <NavLink to="/" end onClick={close}>Analyze</NavLink>
+        <NavLink to="/portfolios" onClick={close}>Portfolios</NavLink>
+        <NavLink to="/correlations" onClick={close}>Correlations</NavLink>
         <NavLink to="/knowledge" onClick={close}>Knowledge</NavLink>
         {loggedIn ? <button type="button" onClick={() => { close(); logOut(); }}>Log out</button> : <NavLink to="/login" onClick={close}>Log in</NavLink>}
       </div>

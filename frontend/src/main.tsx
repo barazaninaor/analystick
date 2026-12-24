@@ -10,6 +10,9 @@ import "./styles.css";
 const Stock = lazy(() => import("./pages/Stock"));
 const Login = lazy(() => import("./pages/Login"));
 const Knowledge = lazy(() => import("./pages/Knowledge"));
+const Portfolios = lazy(() => import("./pages/Portfolios"));
+const Portfolio = lazy(() => import("./pages/Portfolio"));
+const Correlations = lazy(() => import("./pages/Correlations"));
 
 function Layout() {
   return (
@@ -27,8 +30,8 @@ function Layout() {
 }
 
 function RequireLogin() {
-  const { pathname, hash } = useLocation();
-  return useLoggedIn() ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname + hash }} />;
+  const { pathname, search, hash } = useLocation();
+  return useLoggedIn() ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname + search + hash }} />;
 }
 
 const Missing = () => (
@@ -43,7 +46,16 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: "/", element: <Home /> },
-      { element: <RequireLogin />, children: [{ path: "/stock/:symbol", element: <Stock /> }, { path: "/knowledge", element: <Knowledge /> }] },
+      {
+        element: <RequireLogin />,
+        children: [
+          { path: "/stock/:symbol", element: <Stock /> },
+          { path: "/portfolios", element: <Portfolios /> },
+          { path: "/portfolios/:id", element: <Portfolio /> },
+          { path: "/correlations", element: <Correlations /> },
+          { path: "/knowledge", element: <Knowledge /> },
+        ],
+      },
       { path: "/login", element: <Login /> },
       { path: "*", element: <Missing /> },
     ],

@@ -92,3 +92,15 @@ def test_a_symbol_that_does_not_exist_is_still_not_found(monkeypatch):
     monkeypatch.setattr(sources, "yahoo_listing", failing(sources.NotFound("QQQQ.TA")))
     with pytest.raises(sources.NotFound):
         analysis.backup_info("QQQQ.TA", None, sources.NotFound("QQQQ.TA"))
+
+
+def test_portfolios_and_correlations(monkeypatch):
+    assert len(client.get("/api/portfolios").json()["portfolios"]) >= 30
+    seen = []
+    monkeypatch.setattr(main.portfolios, "compare", lambda *a: seen.append(a) or {})
+    assert client.get("/api/correlations?symbols=spy, gld,SPY&years=5").status_code == 200
+    assert seen == [(["SPY", "GLD"], "monthly", 5, 36)]
+    assert client.get("/api/correlations?symbols=SPY").status_code == 400
+    assert client.get("/api/correlations?symbols=A,B&years=7").status_code == 422
+    main.app.dependency_overrides.clear()
+    assert client.get("/api/portfolios").status_code in (401, 503)

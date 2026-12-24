@@ -864,6 +864,51 @@ export const GROUPS: Group[] = [
         sources: ["schwager", "ten-attributes", "pitch-total"],
       },
       {
+        id: "correlation", title: "Correlation",
+        summary: "Correlation says how much two investments move together, from -1 to +1.",
+        formula: "correlation = covariance(A, B) / (standard deviation of A × standard deviation of B)\nA and B are monthly returns, with dividends",
+        points: [
+          "+1: they always move together. 0: no connection. -1: they always move in opposite directions.",
+          "It measures direction and rhythm, not size. Two investments can have a correlation of 1 while one gains ten times more.",
+          "Mixing parts with low correlation removes risk without removing the same share of the return. That is why it is worth looking for.",
+          "It is calculated from returns, never from prices. Two prices that both rise for years look connected even when they are not.",
+        ],
+        read: [
+          "Above 0.7: practically the same bet. 0.3 to 0.7: some help. Below 0.3: real diversification.",
+          "Look at the rolling correlation too. An average over ten years hides the periods in which it changed.",
+          "Monthly returns are the usual choice for long-term investors. Daily returns have more data and more noise.",
+        ],
+        pitfalls: [
+          "Correlations rise in a crisis, just when you need them to be low.",
+          "Stocks and bonds had a low correlation for years, and then fell together in 2022.",
+          "Low correlation alone is not a reason to buy. Something that only loses money can have it too.",
+        ],
+        here: "Portfolios and Correlations use Pearson correlation on monthly returns with dividends, up to the last complete month.",
+        sources: [],
+      },
+      {
+        id: "portfolio-mix", title: "Building a portfolio",
+        summary: "Decide first how much you can lose and when you need the money. The holdings come after that.",
+        points: [
+          "The split between stocks, bonds, gold and cash decides most of the result. The choice of the exact fund matters much less.",
+          "Money needed within three years does not belong in stocks.",
+          "Rebalance once a year: sell a little of what grew and add to what fell, so that the risk stays the one you chose.",
+          "A simple plan that you keep is better than a clever one that you leave in the first bad year.",
+        ],
+        read: [
+          "Volatility: how much the return moves in a usual year. Largest fall: from a peak to the bottom after it.",
+          "Sharpe ratio: return above cash for each unit of volatility. Compare it only over the same years.",
+          "Risk removed by mixing: how much lower the volatility is than the average of the parts.",
+        ],
+        pitfalls: [
+          "A past result is not a forecast, above all when the holdings were chosen after they had won.",
+          "A high yield can be your own capital coming back. Look at the return if the income is spent.",
+          "Taxes and trading costs are not in the results. Many countries tax dividends from US funds.",
+        ],
+        here: "Every model portfolio is tested over up to ten years, set back to its weights once a year, and compared with the S&P 500 over the same months.",
+        sources: [],
+      },
+      {
         id: "great-investors", title: "Ten attributes of great investors",
         summary: "Skills and habits that come up again and again among the best.",
         points: [

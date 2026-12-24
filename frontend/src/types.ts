@@ -111,3 +111,19 @@ export interface Report {
   news: { title: string; publisher: string | null; link: string; date: string | null }[];
   links: { name: string; url: string }[];
 }
+
+export interface Risk { cagr: number; volatility: number; worst_fall: number }
+export interface PortfolioStats extends Risk {
+  worst_year: N; sharpe: N; yield: number; average_correlation: N; with_market: N; risk_removed: N; income_growth: N; cagr_income_spent: number;
+}
+export interface Holding extends Risk { symbol: string; name: string; what: string; weight: number; stock: boolean; yield: number }
+export interface Portfolio {
+  id: string; group: string; name: string; idea: string; watch: string; from: string; to: string; years: number;
+  stats: PortfolioStats; market: Risk & { worst_year: N; sharpe: N }; holdings: Holding[]; correlation: N[][];
+  growth: { month: string; portfolio: number; market: number }[];
+}
+export interface PortfolioReport { month: string; groups: { id: string; title: string; intro: string }[]; portfolios: Portfolio[] }
+export interface Comparison {
+  symbols: string[]; basis: "monthly" | "daily"; from: string; to: string; count: number; window: number; correlation: N[][]; average: N;
+  assets: (Risk & { symbol: string })[]; rolling: { a: string; b: string; points: { date: string; value: number }[] }[];
+}

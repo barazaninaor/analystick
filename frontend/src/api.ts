@@ -1,6 +1,6 @@
 import { setToken, token } from "./auth";
 import type { Match } from "./symbols";
-import type { Assumptions, DcfResult, Report } from "./types";
+import type { Assumptions, Comparison, DcfResult, PortfolioReport, Report } from "./types";
 
 /** Empty when Python serves the site itself; the Render address on GitHub Pages. */
 const API = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
@@ -23,6 +23,7 @@ export async function logIn(username: string, password: string) {
 }
 export function logOut() {
   reports.clear();
+  portfolios = undefined;
   setToken(null);
 }
 
@@ -51,3 +52,14 @@ export const customDcf = async (symbol: string, changes: Partial<Assumptions>, s
       method: "POST", headers: { "Content-Type": "application/json", ...signed() }, body: JSON.stringify(changes), signal,
     }),
   );
+
+let portfolios: { at: number; report: PortfolioReport } | undefined;
+export const savedPortfolios = () => (portfolios && Date.now() - portfolios.at < FRESH ? portfolios.report : undefined);
+export async function loadPortfolios(signal: AbortSignal): Promise<PortfolioReport> {
+  const report = await read<PortfolioReport>(await fetch(`${API}/api/portfolios`, { signal, headers: signed() }));
+  portfolios = { at: Date.now(), report };
+  return report;
+}
+
+export const correlations = async (query: URLSearchParams, signal: AbortSignal) =>
+  read<Comparison>(await fetch(`${API}/api/correlations?${query}`, { signal, headers: signed() }));
