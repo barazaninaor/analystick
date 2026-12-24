@@ -30,7 +30,7 @@ def test_links_point_to_lessons():
 def test_every_document_is_in_the_library():
     library = (SRC / "knowledge" / "library.ts").read_text(encoding="utf-8")
     docs = re.findall(r'\{ id: "([a-z0-9-]+)"', library)
-    assert len(docs) == len(set(docs)) == 51
+    assert len(docs) == len(set(docs)) == 52
     cited = set()
     for group in re.findall(r"sources: \[([^\]]*)\]", (SRC / "knowledge" / "topics.ts").read_text(encoding="utf-8")):
         cited |= set(re.findall(r'"([a-z0-9-]+)"', group))

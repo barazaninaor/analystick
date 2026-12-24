@@ -667,6 +667,45 @@ export const GROUPS: Group[] = [
     title: "Classic value tests",
     topics: [
       {
+        id: "rule-one", title: "Rule #1 (Phil Town)",
+        summary: "Rule number one is: do not lose money. Buy a wonderful business that you understand, at a price that leaves room for mistakes.",
+        points: [
+          "Four questions, the four Ms. Meaning: do I understand it and want to own it? Moat: what protects it? Management: do the leaders act like owners? Margin of safety: is the price far below the value?",
+          "The big five numbers show if the moat is real: return on invested capital, and the growth of book value per share, earnings per share, sales and free cash flow.",
+          "Each should be at least 10% a year over ten years, and also over the last five and three. A number that slows down is a warning that the moat is shrinking.",
+          "Debt: the company should be able to pay all its long-term debt with about three years of free cash flow. That is a free cash flow to debt ratio of at least 0.33.",
+        ],
+        formula: "Growth a year = (last / first)^(1 / years) − 1\nTen years of growth need eleven year-ends: 2015 to 2025, not 2016 to 2025\nROIC here = operating profit after tax / (equity + debt)",
+        read: ["Steady green in all columns is better than one great year.", "Read each row next to the years: a jump after a very low year is recovery, not growth."],
+        pitfalls: [
+          "A growth rate between two negative numbers has no meaning. The formula gives a result, but it is wrong.",
+          "Buybacks lower book value. McKesson and Apple are strong businesses whose book value fell or turned negative.",
+          "Year labels must match in all statements. Mixing the balance sheet of one year with the profit of the next gives wrong ratios.",
+        ],
+        here: "The Rule #1 tables show eleven fiscal years, so the 10Y column is ten full years. Green means 10% or more in the growth table, and above zero in the margins table. For banks, ROE replaces ROIC and the debt test is left out.",
+        sources: ["rule-one-workbook"],
+      },
+      {
+        id: "sticker-price", title: "Sticker price and payback time",
+        summary: "What could you pay today and still earn 15% a year for ten years?",
+        points: [
+          "Start from today's earnings per share and grow them for ten years.",
+          "Multiply by a future P/E: the lower of twice the growth rate and the P/E the market usually paid for this company.",
+          "Discount that future price by 15% a year for ten years. The result is the sticker price.",
+          "The margin of safety price is half of the sticker price.",
+          "Payback time counts the years until the growing yearly profits add up to the price you pay. Town looks for about eight years or less.",
+        ],
+        formula: "Future EPS = EPS × (1 + growth)^10\nFuture price = future EPS × future P/E\nSticker price = future price / 1.15^10\nMargin of safety price = sticker price / 2",
+        read: ["EPS 2, growth 10%, P/E 20: future EPS 5.19, future price 103.75, sticker price 25.65, margin of safety price 12.82."],
+        pitfalls: [
+          "Growth works twice, on the profit and on the P/E. From 10% to 15% growth the sticker price rises by more than double.",
+          "The method does not see debt, buybacks or falling margins. Compare it with the cash-flow model.",
+          "15% a year is a demanding return, so good companies usually trade above their sticker price.",
+        ],
+        here: "The growth rate starts from the median of the ten-year growth rates and is cut at 15%. The cut is this site's choice. You can pick another measure or type your own growth and P/E.",
+        sources: ["rule-one-workbook"],
+      },
+      {
         id: "graham-defensive", title: "Graham's defensive investor test",
         summary: "Seven simple rules for people who want safety and little work.",
         points: [

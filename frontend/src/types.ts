@@ -13,7 +13,7 @@ export type Period = { period: string; label: string; source: string; capital_li
     | "capital_turnover" | "roic" | "roic_ex_goodwill" | "roic_rnd_adjusted" | "roe" | "dso" | "dsi" | "dpo" | "ccc"
     | "current_ratio" | "interest_coverage" | "net_debt_to_ebitda" | "cash_conversion" | "revenue_growth" | "sbc_to_sales"
     | "rnd_to_sales" | "pe" | "ps" | "pb" | "ev_ebitda" | "p_ffo" | "price" | "ffo_per_share" | "bvps" | "fcf_per_share"
-    | "total_assets"]?: N;
+    | "total_assets" | "long_term_debt"]?: N;
 };
 
 export interface DcfRow { year: number; growth: number; revenue: number; margin: number; nopat: number; reinvestment: number; fcff: number; discount_rate: number; present_value: number; implied_roic: N }

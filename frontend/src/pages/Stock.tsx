@@ -4,6 +4,7 @@ import { analyze, savedReport } from "../api";
 import { PriceChart, SignedBars, ValueField, YearBars, YearLines } from "../components/charts";
 import { Checklist } from "../components/Checklist";
 import { DcfPanel } from "../components/DcfPanel";
+import { RuleOne } from "../components/RuleOne";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { Checks, Learn, Section, Stat, Table } from "../components/ui";
 import { compact, day, money, NONE, num, pct, price as fmtPrice, roic, signed, times, tone } from "../format";
@@ -60,7 +61,7 @@ export default function Stock() {
 }
 
 const NAV: [string, string][] = [
-  ["summary", "Summary"], ["price", "Price"], ["business", "Business"], ["financials", "Financials"], ["returns", "Returns & moat"],
+  ["summary", "Summary"], ["price", "Price"], ["business", "Business"], ["financials", "Financials"], ["rule-one", "Rule #1"], ["returns", "Returns & moat"],
   ["health", "Health"], ["capital", "Capital allocation"], ["value", "Valuation"], ["multiples", "Multiples"], ["classics", "Classic tests"],
   ["analysts", "Analysts"], ["owners", "Owners"], ["checklist", "My checklist"], ["news", "News"],
 ];
@@ -155,6 +156,7 @@ function View({ r }: { r: Report }) {
       </Section>
 
       <Financials r={r} periods={periods} />
+      <RuleOne r={r} />
       <Returns r={r} periods={periods} />
       <Health r={r} periods={periods} m={m} />
       <Capital r={r} m={m} periods={periods} />
@@ -225,11 +227,11 @@ function PriceSection({ r, p }: { r: Report; p: Money }) {
 
 function Financials({ r, periods }: { r: Report; periods: Period[] }) {
   const c = compact;
-  const lines: [ReactNode, (y: Period) => string][] = r.financial
-    ? [["Revenue", (y) => c(y.revenue)], ["Growth", (y) => signed(y.revenue_growth)], ["Net income", (y) => c(y.net_income)], ["Net margin", (y) => pct(y.net_margin)],
+  const lines: [ReactNode, (y: Period) => ReactNode][] = r.financial
+    ? [["Revenue", (y) => c(y.revenue)], ["Growth", (y) => <i className={tone(y.revenue_growth)}>{signed(y.revenue_growth)}</i>], ["Net income", (y) => c(y.net_income)], ["Net margin", (y) => pct(y.net_margin)],
       ["EPS (diluted)", (y) => num(y.eps)], ["Total assets", (y) => c(y.total_assets)], ["Equity", (y) => c(y.equity)], ["Book value per share", (y) => num(y.bvps)],
       [<Learn key="r" id="roe">Return on equity</Learn>, (y) => pct(y.roe)], ["Shares", (y) => c(y.shares)]]
-    : [["Revenue", (y) => c(y.revenue)], ["Growth", (y) => signed(y.revenue_growth)], ["Gross margin", (y) => pct(y.gross_margin)], ["Operating income", (y) => c(y.operating_income)],
+    : [["Revenue", (y) => c(y.revenue)], ["Growth", (y) => <i className={tone(y.revenue_growth)}>{signed(y.revenue_growth)}</i>], ["Gross margin", (y) => pct(y.gross_margin)], ["Operating income", (y) => c(y.operating_income)],
       ["Operating margin", (y) => pct(y.operating_margin)], ["Net income", (y) => c(y.net_income)], ["EPS (diluted)", (y) => num(y.eps)],
       ["Cash from operations", (y) => c(y.cfo)], ["Capital spending", (y) => c(y.capex)], [<Learn key="f" id="free-cash-flow">Free cash flow</Learn>, (y) => c(y.fcf)],
       [<Learn key="s" id="sbc">Stock-based pay</Learn>, (y) => c(y.sbc)], ["Cash and short-term", (y) => c(y.liquid_funds)], ["Debt with leases", (y) => c(y.debt)],
