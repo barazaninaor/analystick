@@ -1,6 +1,7 @@
 """Writes the list behind the search suggestions: US-listed companies, largest first.
 
-Run `python -m app.symbols` to refresh frontend/public/symbols.json.
+GitHub runs this every week (.github/workflows/pages.yml). By hand: `python -m app.symbols`.
+It needs only httpx.
 """
 
 from __future__ import annotations
@@ -11,9 +12,10 @@ from pathlib import Path
 
 import httpx
 
-from .sources import SEC_HEADERS
+from .util import SEC_HEADERS
 
 TARGET = Path(__file__).resolve().parents[2] / "frontend" / "public" / "symbols.json"
+MINIMUM = 7000  # the full list has more than 9,000; fewer means a broken answer
 NOT_A_COMPANY = re.compile(r"\b(ETF|ETN|SPDR|ISHARES|PROSHARES|FUND|FUNDS)\b", re.I)
 SPECIAL_SHARE = re.compile(r"-(P[A-Z]?|WT?|WS|U|UN|R|RT)$")  # preferred shares, warrants, units and rights
 
@@ -46,5 +48,7 @@ if __name__ == "__main__":
     response = httpx.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_HEADERS, timeout=30)
     response.raise_for_status()
     found = rows(response.json()["data"])
+    if len(found) < MINIMUM:
+        raise SystemExit(f"Only {len(found)} companies came back, so the old list stays.")
     TARGET.write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(len(found), "companies written")

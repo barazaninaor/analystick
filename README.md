@@ -33,7 +33,8 @@ cd backend; .venv/Scripts/python -m pytest
 npm --prefix ../frontend test
 ```
 
-`python -m app.symbols` (inside `backend`) refreshes the company list behind the search suggestions.
+The company list behind the search suggestions refreshes itself: GitHub downloads it from the SEC every Sunday, checks it,
+publishes it and commits it. Run `git pull` before you change code. To refresh at once: GitHub, Actions, "Publish site to GitHub Pages", Run workflow.
 `python -m app.reference` (inside `backend`) refreshes the stored copy of the market tables, used when the live pages are down.
 
 ## Deploy

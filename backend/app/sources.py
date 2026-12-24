@@ -19,12 +19,11 @@ import yfinance as yf
 from lxml import html
 
 from .cache import DAY, HOUR, cached
-from .util import BROWSER_HEADERS, num, parse_number
+from .util import BROWSER_HEADERS, SEC_HEADERS, num, parse_number
 
 LOG = logging.getLogger(__name__)
 SYMBOL = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,14}$")
 # SEC asks automated clients to identify themselves; this is a generic client name.
-SEC_HEADERS = {"User-Agent": "Analystick personal research tool admin@example.com"}
 
 
 class NotFound(LookupError):

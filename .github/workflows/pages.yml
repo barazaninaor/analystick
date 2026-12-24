@@ -3,10 +3,12 @@ name: Publish site to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 5 * * 0" # every Sunday: refresh the company list
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # to save the refreshed company list
   pages: write
   id-token: write
 
@@ -22,9 +24,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Refresh the company list
+        id: refresh
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: |
+          pip install --quiet "httpx>=0.27,<1"
+          (cd backend && python -m app.symbols)
+          npm --prefix frontend test
+      - name: Keep the old list if the new one is not good
+        if: steps.refresh.outcome == 'failure'
+        run: git checkout -- frontend/public/symbols.json
       - name: Build
         working-directory: frontend
         env:
@@ -40,3 +56,16 @@ jobs:
           path: frontend/dist
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Save the refreshed list
+        if: steps.refresh.outcome == 'success'
+        run: |
+          git diff --quiet -- frontend/public/symbols.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the company list [skip render]" -- frontend/public/symbols.json
+          git push
+      - name: Report a failed refresh
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "::error::The company list could not be refreshed. The site still works with the old list."
+          exit 1

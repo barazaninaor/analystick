@@ -12,6 +12,7 @@ BROWSER_HEADERS = {
         "(KHTML, like Gecko) Chrome/130 Safari/537.36"
     )
 }
+SEC_HEADERS = {"User-Agent": "Analystick personal research tool admin@example.com"}
 _SUFFIX = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
 
 
