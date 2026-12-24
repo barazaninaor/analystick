@@ -192,6 +192,20 @@ def yahoo_history(symbol: str) -> dict[str, Any]:
     return cached(f"yahoo:history:v1:{symbol}", HOUR, load)
 
 
+def yahoo_listing(symbol: str) -> dict[str, Any]:
+    """Name, currency and price from the chart feed, which usually answers when Yahoo blocks the rest."""
+
+    def load() -> dict[str, Any]:
+        ticker = yf.Ticker(symbol)
+        ticker.history(period="5d")
+        meta = ticker.history_metadata or {}
+        if not meta.get("currency") or not meta.get("regularMarketPrice"):
+            raise NotFound(symbol)
+        return {key: meta.get(key) for key in ("currency", "longName", "shortName", "instrumentType", "regularMarketPrice")}
+
+    return cached(f"yahoo:listing:v1:{symbol}", HOUR, load)
+
+
 def yahoo_splits(symbol: str) -> list[dict[str, Any]]:
     """Every split on record, needed to adjust old SEC per-share numbers."""
 
@@ -486,7 +500,7 @@ def sec_annual_for(symbol: str) -> dict[str, Any] | None:
     if not suffix:
         return sec_annual(symbol)
     company = sec_cik(base)
-    name = str(yahoo_info(symbol).get("longName") or "").lower().split()
+    name = str(yahoo_listing(symbol).get("longName") or "").lower().split()
     if company and name and company["name"].lower().split()[0].strip(".,") == name[0].strip(".,"):
         return sec_annual(base)
     return None

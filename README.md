@@ -40,6 +40,6 @@ cd backend; .venv/Scripts/python -m pytest
 - **Python server:** one free Render web service, described by `render.yaml`. The site calls it at the `VITE_API_URL` set in the workflow, and the server accepts the site through `ALLOWED_ORIGINS`.
 
 A free server sleeps when unused, so the first analysis can take about a minute longer. Yahoo sometimes blocks cloud servers;
-the server then uses Finviz and SEC data for US stocks and shows a note.
+the server then uses Finviz and SEC data where it can and shows a note. For the fullest data run it on your computer.
 
 For learning only. Not investment advice.

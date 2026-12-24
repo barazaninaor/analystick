@@ -302,6 +302,10 @@ def verdict(price: float, value: dict[str, Any] | None, multiples: dict, analyst
     }
 
 
+FUND = "This is a fund, index or currency. Analystick analyses company shares only."
+BLOCKED = "Yahoo Finance is limiting this server right now, and no other source covers this symbol. Try again later, or use the US symbol if there is one."
+
+
 def share_factor(info_shares: float, statement_shares: float | None, country: str | None, symbol: str) -> float:
     """ADRs represent several ordinary shares (or a part of one)."""
     if not statement_shares or (country == "United States" and not symbol.startswith("BRK")):
@@ -311,6 +315,41 @@ def share_factor(info_shares: float, statement_shares: float | None, country: st
         return 1.0
     whole = ratio if ratio > 1 else 1 / ratio
     return ratio if abs(whole / round(whole) - 1) < 0.07 else 1.0
+
+
+def backup_info(symbol: str, sec: dict[str, Any] | None, error: Exception) -> dict[str, Any]:
+    """Company details without Yahoo's main feed. Refuses when the currency of the statements is unknown."""
+    if "." not in symbol:
+        try:
+            info = sources.finviz_as_info(symbol)
+        except Exception:
+            raise error from None
+        if sec:
+            info["financialCurrency"] = sec["currency"] or "USD"
+        elif info.get("country") != "United States":
+            raise Unsupported(BLOCKED)
+        return info
+
+    try:
+        listing = sources.yahoo_listing(symbol)
+    except Exception:
+        raise error from None
+    if listing.get("instrumentType") not in (None, "EQUITY"):
+        raise Unsupported(FUND)
+    if not sec:
+        raise Unsupported(BLOCKED)
+    try:  # the same company is listed in the US, so its size and industry are known there
+        home = sources.finviz_as_info(symbol.split(".")[0])
+        currency = MINOR_UNITS.get(listing["currency"], (listing["currency"],))[0]
+        market_cap = home["marketCap"] * sources.fx_rate("USD", currency)
+    except Exception:
+        raise Unsupported(BLOCKED) from None
+    return {
+        **{key: home.get(key) for key in ("sector", "industry", "country", "beta")},
+        "shortName": listing.get("longName") or home["shortName"],
+        "currency": listing["currency"], "financialCurrency": sec["currency"] or "USD",
+        "currentPrice": listing["regularMarketPrice"], "marketCap": market_cap, "_fallback": True,
+    }
 
 
 def build(symbol: str) -> dict[str, Any]:
@@ -339,11 +378,8 @@ def build(symbol: str) -> dict[str, Any]:
         try:
             info = jobs["info"].result()
         except Exception as error:
-            try:
-                info = sources.finviz_as_info(symbol)
-                notes.append("Yahoo Finance did not answer, so the quote comes from Finviz.")
-            except Exception:
-                raise error from None
+            info = backup_info(symbol, result("sec"), error)
+            notes.append("Yahoo Finance answered only in part. Some numbers come from Finviz or SEC, and analyst estimates may be missing, which can change the model value a lot.")
         statements = result("statements", {"annual": {}, "quarterly": {}})
         sec, history, benchmark = result("sec"), result("history"), result("benchmark")
         raw_analysts, raw_ownership = result("analysts", {}), result("ownership", {})
@@ -351,7 +387,7 @@ def build(symbol: str) -> dict[str, Any]:
         jobs["reference"].result()
 
     if info.get("quoteType") not in (None, "EQUITY"):
-        raise Unsupported("This is a fund, index or currency. Analystick analyses company shares only.")
+        raise Unsupported(FUND)
     trading, scale = MINOR_UNITS.get(info.get("currency"), (info.get("currency") or "USD", 1.0))
     price = num(info.get("currentPrice")) or num(info.get("regularMarketPrice")) or (history["close"][-1] if history else None)
     if not price:
