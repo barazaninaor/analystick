@@ -30,8 +30,10 @@ While changing the frontend, also run `npm --prefix frontend run dev` and open h
 
 ```powershell
 cd backend; .venv/Scripts/python -m pytest
+npm --prefix ../frontend test
 ```
 
+`python -m app.symbols` (inside `backend`) refreshes the company list behind the search suggestions.
 `python -m app.reference` (inside `backend`) refreshes the stored copy of the market tables, used when the live pages are down.
 
 ## Deploy

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { search, type Match } from "../api";
+import { search } from "../api";
+import { companies, resolve, suggest, type Match } from "../symbols";
 
 export function SymbolSearch({ autoFocus = false }: { autoFocus?: boolean }) {
   const navigate = useNavigate();
@@ -12,11 +13,20 @@ export function SymbolSearch({ autoFocus = false }: { autoFocus?: boolean }) {
 
   useEffect(() => {
     const query = text.trim();
-    if (query.length < 2) { setMatches([]); return; }
+    setActive(-1);
+    if (!query) { setMatches([]); return; }
     const control = new AbortController();
-    const timer = setTimeout(() => {
-      search(query, control.signal).then((found) => { setMatches(found); setActive(-1); }).catch(() => {});
-    }, 250);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    companies().then((list) => {
+      if (control.signal.aborted) return;
+      const known = suggest(list, query);
+      setMatches(known);
+      if (query.length < 2 || known.length >= 8) return;
+      // Few US companies fit, so also ask for shares listed in other countries.
+      timer = setTimeout(() => {
+        search(query, control.signal).then((found) => setMatches([...known, ...suggest(found, query).filter((m) => !known.some((k) => k.symbol === m.symbol))].slice(0, 8))).catch(() => {});
+      }, 250);
+    });
     return () => { clearTimeout(timer); control.abort(); };
   }, [text]);
 
@@ -36,12 +46,12 @@ export function SymbolSearch({ autoFocus = false }: { autoFocus?: boolean }) {
   return (
     <form
       ref={box} className="search" role="search"
-      onSubmit={(event) => { event.preventDefault(); go(active >= 0 ? matches[active].symbol : text); }}
+      onSubmit={(event) => { event.preventDefault(); go(active >= 0 ? matches[active].symbol : resolve(matches, text)); }}
     >
       <input
         value={text} autoFocus={autoFocus} placeholder="Symbol or company, for example AAPL" aria-label="Stock symbol or company name"
         role="combobox" aria-expanded={shown} aria-controls="matches" autoComplete="off" spellCheck={false}
-        onFocus={() => setOpen(true)}
+        onFocus={() => { setOpen(true); void companies(); }}
         onChange={(event) => { setText(event.target.value); setOpen(true); }}
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false);

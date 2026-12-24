@@ -1,3 +1,4 @@
+import type { Match } from "./symbols";
 import type { Assumptions, DcfResult, Report } from "./types";
 
 /** Empty when Python serves the site itself; the Render address on GitHub Pages. */
@@ -27,7 +28,6 @@ export async function analyze(symbol: string, signal: AbortSignal): Promise<Repo
   return report;
 }
 
-export interface Match { symbol: string; name: string; exchange: string | null }
 export const search = async (text: string, signal: AbortSignal) =>
   read<Match[]>(await fetch(`${API}/api/search?q=${encodeURIComponent(text)}`, { signal }));
 
