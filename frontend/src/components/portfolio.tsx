@@ -19,11 +19,14 @@ export const Waiting = ({ error }: { error: string }) => (
   <div className="loading">{error ? <p className="error" role="alert">{error}</p> : <><div className="spinner" /><p>Calculating the portfolios</p><small>The first visit can take up to a minute.</small></>}</div>
 );
 
-/** Blue below zero, gray around zero, orange above. The number is always written too. */
+const NEUTRAL = [24, 31, 42], TOGETHER = [8, 120, 176], OPPOSITE = [146, 64, 190];
+
+/** Slate at zero, blue toward +1, purple toward -1. The number is always written too. */
 function heat(value: N): CSSProperties {
   if (value === null) return {};
-  const color = value < 0 ? "0, 140, 190" : "205, 90, 35";
-  return { background: `rgba(${color}, ${(Math.min(1, Math.abs(value)) * 0.85).toFixed(2)})` };
+  const end = value < 0 ? OPPOSITE : TOGETHER;
+  const share = Math.min(1, Math.abs(value)) ** 0.85;
+  return { background: `rgb(${NEUTRAL.map((from, i) => Math.round(from + (end[i] - from) * share)).join(", ")})` };
 }
 
 export function Matrix({ symbols, values, pick, picked }: { symbols: string[]; values: N[][]; pick?: (a: string, b: string) => void; picked?: string }) {
@@ -35,7 +38,7 @@ export function Matrix({ symbols, values, pick, picked }: { symbols: string[]; v
           <thead><tr><th scope="col" />{symbols.map((s) => <th key={s} scope="col">{s}</th>)}</tr></thead>
           <tbody>{symbols.map((a, i) => (
             <tr key={a}><th scope="row">{a}</th>{symbols.map((b, j) => {
-              if (i === j) return <td key={b} style={{ color: "#6b7280" }}>1</td>;
+              if (i === j) return <td key={b} className="self">1</td>;
               const [first, second] = i < j ? [a, b] : [b, a];
               return (
                 <td key={b} style={heat(values[i][j])}>
@@ -46,7 +49,7 @@ export function Matrix({ symbols, values, pick, picked }: { symbols: string[]; v
           ))}</tbody>
         </table>
       </div>
-      <p className="muted">Orange: move together. Blue: move in opposite directions. Pale: little connection.</p>
+      <div className="heat-key"><span>-1 opposite directions</span><i aria-hidden="true" /><span>+1 move together</span></div>
     </>
   );
 }
