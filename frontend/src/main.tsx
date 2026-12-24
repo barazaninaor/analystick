@@ -27,8 +27,8 @@ function Layout() {
 }
 
 function RequireLogin() {
-  const { pathname } = useLocation();
-  return useLoggedIn() ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname }} />;
+  const { pathname, hash } = useLocation();
+  return useLoggedIn() ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname + hash }} />;
 }
 
 const Missing = () => (
@@ -43,9 +43,8 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: "/", element: <Home /> },
-      { element: <RequireLogin />, children: [{ path: "/stock/:symbol", element: <Stock /> }] },
+      { element: <RequireLogin />, children: [{ path: "/stock/:symbol", element: <Stock /> }, { path: "/knowledge", element: <Knowledge /> }] },
       { path: "/login", element: <Login /> },
-      { path: "/knowledge", element: <Knowledge /> },
       { path: "*", element: <Missing /> },
     ],
   },
