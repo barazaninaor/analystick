@@ -20,7 +20,7 @@ export const GROUPS: Group[] = [
           "A great company can be a bad investment if the price already assumes more than it can deliver. A dull company can be a good one if the price assumes too little.",
         ],
         read: ["Ask first what the price assumes, then ask if you agree.", "If several independent methods point the same way, trust the direction more than any single number."],
-        here: "The Summary shows the model value, the peers' multiple, the stock's own history and analyst targets on one scale.",
+        here: "Value and checks shows the model value, the peers' multiple, the stock's own history and analyst targets on one scale.",
         sources: ["course1", "gs", "marks", "klarman"],
       },
       {
@@ -37,6 +37,20 @@ export const GROUPS: Group[] = [
         pitfalls: ["Building a huge spreadsheet and never finding the drivers.", "Falling in love with the first story you hear from management."],
         here: "This site does the ten-year table and the first model. My checklist holds the questions only you can answer.",
         sources: ["process", "pitch-blbd", "pitch-clbt", "lynch", "fisher"],
+      },
+      {
+        id: "swot", title: "SWOT: strengths, weaknesses, opportunities, threats",
+        summary: "One picture of what helps and what hurts a company, inside it and around it.",
+        points: [
+          "Strengths and weaknesses are inside the company today: returns on capital, margins, cash, debt.",
+          "Opportunities and threats are outside or ahead: demand, rivals, regulation, interest rates, and what the price already assumes.",
+          "A strength matters only if it lasts. Ask what stops a rival from copying it.",
+          "A weakness matters most when it meets a threat, such as high debt when interest rates rise.",
+        ],
+        read: ["Connect the boxes. Which strength protects against the largest threat? Which weakness can block the best opportunity?"],
+        pitfalls: ["A long list hides what matters. Pick the one or two points in each box that can change the value."],
+        here: "Built by fixed rules from the numbers, so every company gets one. Points marked as general describe the sector, not the company. The answer at the top of the page asks two things: do quality, growth and health score at least 60 of 100, and is the estimated value at least 20% above the price? A serious risk or low confidence turns a yes into a maybe.",
+        sources: [],
       },
       {
         id: "margin-of-safety", title: "Margin of safety",
@@ -75,7 +89,7 @@ export const GROUPS: Group[] = [
         ],
         read: ["One flag is a question to research, not a verdict. Several together deserve serious doubt."],
         pitfalls: ["Fast growers and companies launching products can show these patterns for healthy reasons. Read the explanation in the filing."],
-        here: "The Summary lists flags found automatically. No flags does not mean no problems.",
+        here: "Value and checks lists flags found automatically. No flags does not mean no problems.",
         sources: ["course3", "lynch", "pitch-udmy", "pitch-vitl"],
       },
     ],

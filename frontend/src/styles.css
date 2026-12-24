@@ -106,6 +106,18 @@ h3 .learn { font-size: 14px; font-weight: 400; margin-left: 8px; }
 .ring-back { stroke: rgba(255, 255, 255, .08); } .ring { stroke: var(--cyan); }
 .score-ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .score-ring div strong { font-size: 32px; line-height: 1; } .score-ring small { font-size: 11px; color: var(--muted); }
+.answer { border: 1px solid #30363d; border-left: 5px solid #8b949e; border-radius: 12px; background: #0d1117; padding: 18px 22px; margin-top: 18px; }
+.answer strong { font-size: 30px; line-height: 1.2; } .answer p { margin: 6px 0 0; font-size: 17px; }
+.answer.yes { border-left-color: #4caf50; } .answer.yes strong { color: #4caf50; }
+.answer.maybe { border-left-color: #fbb315; } .answer.maybe strong { color: #fbb315; }
+.answer.no { border-left-color: #f44336; } .answer.no strong { color: #ff6b60; }
+.points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.points li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
+.swot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.swot > div { background: #0d1117; border: 1px solid #30363d; border-top: 3px solid var(--part); border-radius: 12px; padding: 16px 20px; }
+.swot h3 { margin: 0 0 8px; color: var(--part); } .swot h3 small { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 6px; }
+.swot ul { margin: 0; padding-left: 18px; } .swot li { margin: 8px 0; } .swot em { color: var(--muted); }
+.strengths { --part: #4caf50; } .weaknesses { --part: #ff6b60; } .opportunities { --part: #58a6ff; } .threats { --part: #fbb315; }
 .flags { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .flags li { display: flex; gap: 12px; background: rgba(251, 179, 21, .06); border: 1px solid rgba(251, 179, 21, .25); border-radius: 14px; padding: 12px 16px; }
 .flags li > span { color: #fbb315; } .flags p { margin: 2px 0 0; }
@@ -257,10 +269,18 @@ textarea { width: 100%; margin-top: 8px; background: #0b0c10; border: 1px solid 
   .card { padding: 20px 16px; }
   .search { flex-direction: column; }
   .search ul { top: 62px; }
+  /* On a stock page the search stays on one line, so the answer is higher on the screen. */
+  .search:has(+ .stock-head) { flex-direction: row; gap: 8px; } .search:has(+ .stock-head) input { padding: 11px 18px; } .search:has(+ .stock-head) .btn { padding: 10px 16px; }
+  .stock-head { margin: 22px 0 12px; gap: 10px; } .head-price > strong { font-size: 28px; }
+  .stat { padding: 12px; } .stat-value { font-size: 18px; }
+  .toggle button { padding: 8px 15px; } .learn-row { gap: 8px 14px; }
+  input, textarea { font-size: 16px !important; } /* smaller text makes iPhones zoom in */
   .stock-head h1 { font-size: 28px; } .head-price { text-align: left; }
   .verdict { flex-direction: column; align-items: flex-start; }
   .field-row { grid-template-columns: 1fr auto; } .field-track { grid-column: 1 / 3; grid-row: 2; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swot { grid-template-columns: minmax(0, 1fr); } .swot > div { padding: 14px 16px; }
+  .answer { padding: 16px; } .answer strong { font-size: 25px; } .answer p { font-size: 16px; }
   .footer { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

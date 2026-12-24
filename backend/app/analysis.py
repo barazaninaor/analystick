@@ -12,6 +12,7 @@ from typing import Any
 from . import fundamentals as f
 from . import reference, scoring, sources, valuation
 from .cache import HOUR, cached
+from .overview import overview
 from .util import cagr, clean, div, known, med, num
 
 LOG = logging.getLogger(__name__)
@@ -535,7 +536,7 @@ def build(symbol: str) -> dict[str, Any]:
     earnings_stamp = num(info.get("earningsTimestampStart")) or num(info.get("earningsTimestamp"))
     earnings_day = datetime.fromtimestamp(earnings_stamp, timezone.utc).date().isoformat() if earnings_stamp else None
 
-    return clean({
+    report = {
         "symbol": symbol, "name": info.get("longName") or info.get("shortName") or symbol,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "currency": trading,
         "financial": financial, "property_trust": property_trust, "notes": notes,
@@ -567,7 +568,8 @@ def build(symbol: str) -> dict[str, Any]:
         "multiples": multiples, "graham": scoring.graham_defensive(years, ttm, price, usd),
         "analysts": analysts, "ownership": ownership, "news": news,
         "links": links(symbol, cik),
-    })
+    }
+    return clean({**report, "overview": overview(report)})
 
 
 def valuation_tax(country: str | None) -> float:
@@ -618,7 +620,7 @@ def links(symbol: str, cik: int | None) -> list[dict[str, str]]:
 
 
 def analyze(symbol: str) -> dict[str, Any]:
-    return cached(f"analysis:v1:{symbol}", HOUR / 2, lambda: build(symbol), stale_ok=False)
+    return cached(f"analysis:v2:{symbol}", HOUR / 2, lambda: build(symbol), stale_ok=False)
 
 
 ADJUSTABLE = {

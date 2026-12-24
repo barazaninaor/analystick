@@ -46,7 +46,19 @@ export interface Estimate {
 }
 export interface ReturnDrivers { from: string; years: number; price: number; sales: number; margin: number; shares: number; multiple: number; pe_start: number; pe_now: number }
 
+export interface SwotPoint { text: string; learn: string; general?: boolean }
+export interface Overview {
+  opportunity: {
+    answer: "yes" | "maybe" | "no" | "unknown"; title: string; business: "good" | "mixed" | "weak" | null; business_score: N;
+    price: "low" | "fair" | "high" | null; value: N; upside: N; modelled: boolean; wanted_price: N; limits: string[];
+  };
+  points: { text: string; learn: string; tone: "good" | "bad" }[];
+  swot: Record<"strengths" | "weaknesses" | "opportunities" | "threats", SwotPoint[]>;
+}
+
 export interface Report {
+  /** Missing only while the server still runs an older version. */
+  overview?: Overview;
   symbol: string; name: string; generated_at: string; currency: string; financial: boolean; property_trust: boolean; notes: string[];
   profile: { sector: string | null; industry: string | null; country: string | null; website: string | null; employees: N; exchange: string | null; summary: string | null; officers: { name: string; title: string }[] };
   quote: { price: number; change: N; market_cap: number; enterprise_value: N; shares: number; dividend_yield: N; buyback_yield: N; beta: N; average_volume: N; next_earnings: string | null };

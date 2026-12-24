@@ -61,7 +61,7 @@ export default function Knowledge() {
                   <List title="How to read it" items={t.read} />
                   <List title="Common mistakes" items={t.pitfalls} />
                   {t.here && <><h4>On this site</h4><p>{t.here}</p></>}
-                  <p className="sources">From: {t.sources.map((s, i) => <span key={s}>{i > 0 && ", "}<Link to={`#doc-${s}`}>{docTitle.get(s) ?? s}</Link></span>)}</p>
+                  {t.sources.length > 0 && <p className="sources">From: {t.sources.map((s, i) => <span key={s}>{i > 0 && ", "}<Link to={`#doc-${s}`}>{docTitle.get(s) ?? s}</Link></span>)}</p>}
                 </article>
               ))}
             </section>

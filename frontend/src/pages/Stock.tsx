@@ -4,6 +4,7 @@ import { analyze, savedReport } from "../api";
 import { PriceChart, SignedBars, ValueField, YearBars, YearLines } from "../components/charts";
 import { Checklist } from "../components/Checklist";
 import { DcfPanel } from "../components/DcfPanel";
+import { Overview, Swot } from "../components/Overview";
 import { RuleOne } from "../components/RuleOne";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { Checks, Learn, Section, Stat, Table } from "../components/ui";
@@ -61,7 +62,7 @@ export default function Stock() {
 }
 
 const NAV: [string, string][] = [
-  ["summary", "Summary"], ["price", "Price"], ["business", "Business"], ["financials", "Financials"], ["rule-one", "Rule #1"], ["returns", "Returns & moat"],
+  ["overview", "Overview"], ["swot", "SWOT"], ["summary", "Value & checks"], ["price", "Price"], ["business", "Business"], ["financials", "Financials"], ["rule-one", "Rule #1"], ["returns", "Returns & moat"],
   ["health", "Health"], ["capital", "Capital allocation"], ["value", "Valuation"], ["multiples", "Multiples"], ["classics", "Classic tests"],
   ["analysts", "Analysts"], ["owners", "Owners"], ["checklist", "My checklist"], ["news", "News"],
 ];
@@ -91,9 +92,12 @@ function View({ r }: { r: Report }) {
       <nav className="subnav" aria-label="Sections">
         {NAV.map(([id, name]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>{name}</a>)}
       </nav>
+      <Overview r={r} />
       {r.notes.length > 0 && <ul className="notes card">{r.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
 
-      <Section id="summary" title="Summary" learn={["value-vs-price", "margin-of-safety", "confidence"]}>
+      <Swot r={r} />
+
+      <Section id="summary" title="Value and checks" learn={["value-vs-price", "margin-of-safety", "confidence"]}>
         <div className="verdict">
           <div>
             <span className="stat-label">Price against the model</span>

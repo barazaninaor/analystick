@@ -230,7 +230,7 @@ def red_flags(years: list[Row], ttm: Row, allocation: dict[str, Any], financial:
     if leverage is not None and leverage > 4:
         flag("High debt", f"Net debt is {leverage:.1f} times EBITDA.", "financial-health")
     if coverage is not None and coverage < 2 and (ttm.get("net_debt") or 0) > 0:
-        flag("Thin interest coverage", f"Operating income covers interest only {coverage:.1f} times.", "financial-health")
+        flag("Thin interest coverage", f"Operating income covers interest only {coverage:.1f} times." if coverage > 0 else "The business has an operating loss, so it cannot pay interest from its profit.", "financial-health")
     sbc = ttm.get("sbc_to_sales")
     if sbc is not None and sbc > 0.12:
         flag("Large stock pay", f"Stock-based pay equals {sbc:.0%} of sales. It is a real cost even though it is not cash.", "sbc")
