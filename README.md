@@ -1,0 +1,45 @@
+# Analystick
+
+Type a stock symbol and get a full analysis. Every section links to a lesson on the Knowledge page.
+
+- `backend/`: Python (FastAPI). Collects data from Yahoo Finance, SEC EDGAR, Finviz, the US Treasury and Damodaran's tables, then calculates everything.
+- `frontend/`: React (Vite, TypeScript). The lessons are in `frontend/src/knowledge/`.
+- No database. Results are cached for a short time; your checklist answers stay in your browser.
+- `docs/` is private study material. It is excluded from git and from the Docker image.
+
+## Run it
+
+First time:
+
+```powershell
+python -m venv backend/.venv
+backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci
+```
+
+Then build the site and start it on http://localhost:8010:
+
+```powershell
+npm --prefix frontend run build
+backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --port 8010
+```
+
+While changing the frontend, also run `npm --prefix frontend run dev` and open http://localhost:5180.
+
+## Test
+
+```powershell
+cd backend; .venv/Scripts/python -m pytest
+```
+
+`python -m app.reference` (inside `backend`) refreshes the stored copy of the market tables, used when the live pages are down.
+
+## Deploy
+
+- **Site:** GitHub Pages, https://barazaninaor.github.io/analystick/. Every push to `main` publishes it (`.github/workflows/pages.yml`).
+- **Python server:** one free Render web service, described by `render.yaml`. The site calls it at the `VITE_API_URL` set in the workflow, and the server accepts the site through `ALLOWED_ORIGINS`.
+
+A free server sleeps when unused, so the first analysis can take about a minute longer. Yahoo sometimes blocks cloud servers;
+the server then uses Finviz and SEC data for US stocks and shows a note.
+
+For learning only. Not investment advice.

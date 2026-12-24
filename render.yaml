@@ -1,0 +1,10 @@
+# One free web service: Python serves the API and the React app. No database.
+services:
+  - type: web
+    name: analystick
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://barazaninaor.github.io
+    healthCheckPath: /api/health

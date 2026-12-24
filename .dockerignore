@@ -1,0 +1,11 @@
+# private source material (books, papers) and secrets never leave this computer
+docs/
+.env
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+backend/.cache/
+*.log
+.git
