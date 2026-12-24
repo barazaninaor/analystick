@@ -8,7 +8,7 @@ export default function Login() {
   const from: unknown = useLocation().state?.from;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { document.title = "Log in | Analystick"; }, []);
+  useEffect(() => { document.title = "Log In | Analystick"; }, []);
   if (loggedIn) return <Navigate to={typeof from === "string" ? from : "/"} replace />;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -26,12 +26,12 @@ export default function Login() {
   return (
     <div className="page login">
       <form className="card" onSubmit={submit}>
-        <h1>Log in</h1>
+        <h1>Log In</h1>
         <p className="muted">Use the same email and password as in Nalpha.</p>
         <label>Email<input name="username" type="email" autoComplete="username" maxLength={80} required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" maxLength={200} required /></label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+        <button className="btn" disabled={busy}>{busy ? "Logging in…" : "Log In"}</button>
         {busy && <p className="muted" role="status">The first login after a quiet period can take up to a minute.</p>}
       </form>
     </div>

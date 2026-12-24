@@ -4,6 +4,7 @@ import { TimeLines } from "../components/charts";
 import { Matrix, usePortfolios, Waiting } from "../components/portfolio";
 import { Learn, Section, Stat, Table } from "../components/ui";
 import { num, pct } from "../format";
+import { titleCase } from "../titles";
 
 export default function PortfolioPage() {
   const { id } = useParams();
@@ -11,14 +12,14 @@ export default function PortfolioPage() {
   const p = report?.portfolios.find((x) => x.id === id);
   useEffect(() => { document.title = `${p?.name ?? "Portfolio"} | Analystick`; }, [p]);
   if (!report) return <Waiting error={error} />;
-  if (!p) return <div className="page narrow center"><h1>This portfolio does not exist</h1><p><Link className="btn" to="/portfolios">All portfolios</Link></p></div>;
+  if (!p) return <div className="page narrow center"><h1>This Portfolio Does Not Exist</h1><p><Link className="btn" to="/portfolios">All Portfolios</Link></p></div>;
   const s = p.stats;
   const symbols = p.holdings.map((h) => h.symbol);
   const average = s.average_correlation ?? 0;
   const others = report.portfolios.filter((x) => x.group === p.group && x.id !== p.id);
   return (
     <div className="page">
-      <Link to={`/portfolios?goal=${p.group}`}>← {report.groups.find((g) => g.id === p.group)?.title}</Link>
+      <Link to={`/portfolios?goal=${p.group}`}>← {titleCase(report.groups.find((g) => g.id === p.group)?.title ?? "")}</Link>
       <div className="stock-head"><h1>{p.name}</h1></div>
       <p className="intro">{p.idea}</p>
       <p className="watch"><strong>Watch out:</strong> {p.watch}</p>
@@ -47,10 +48,10 @@ export default function PortfolioPage() {
       <Section id="correlation" title="Do the parts move together?" learn={["correlation"]}
         intro={`The average correlation is ${num(s.average_correlation)}. ${average >= 0.7 ? "The parts move almost as one, so this is close to a single bet." : average >= 0.3 ? "The parts help each other to some degree." : "The parts move for different reasons, which is real diversification."} Mixing them removed ${pct(s.risk_removed, 0)} of the volatility. The correlation of the whole portfolio with the S&P 500 is ${num(s.with_market)}.`}>
         <Matrix symbols={symbols} values={p.correlation} />
-        <Link className="btn small" to={`/correlations?symbols=${symbols.join(",")}`}>See how it changed over time</Link>
+        <Link className="btn small" to={`/correlations?symbols=${symbols.join(",")}`}>See How it Changed over Time</Link>
       </Section>
 
-      <h2 className="group-title">Others with the same goal</h2>
+      <h2 className="group-title">Others with the Same Goal</h2>
       <div className="links">{others.map((x) => <Link key={x.id} className="btn small" to={`/portfolios/${x.id}`}>{x.name}</Link>)}</div>
       <p className="muted">A model for learning, not advice for you personally. Taxes and costs are not included. <Learn id="portfolio-mix">How to read these numbers</Learn></p>
     </div>

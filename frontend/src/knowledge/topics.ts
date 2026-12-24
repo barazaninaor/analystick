@@ -1,3 +1,5 @@
+import { titleCase } from "../titles";
+
 /** Lessons drawn from the documents in /docs, in our own words. `sources` are ids from library.ts. */
 export interface Topic {
   id: string; title: string; summary: string;
@@ -971,4 +973,4 @@ export const GROUPS: Group[] = [
 ];
 
 const byId = new Map(GROUPS.flatMap((g) => g.topics).map((t) => [t.id, t]));
-export const topicTitle = (id: string) => byId.get(id)?.title ?? id;
+export const topicTitle = (id: string) => titleCase(byId.get(id)?.title ?? id);

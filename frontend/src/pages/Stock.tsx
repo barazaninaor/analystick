@@ -11,6 +11,7 @@ import { Checks, Learn, Section, Stat, Table } from "../components/ui";
 import { compact, day, money, NONE, num, pct, price as fmtPrice, roic, signed, times, tone } from "../format";
 import { remember } from "../recent";
 import type { N, Period, Report } from "../types";
+import { titleCase } from "../titles";
 
 const STEPS = ["Getting the quote and ten years of prices", "Reading financial statements", "Reading SEC filings", "Comparing with peers", "Building the cash-flow model"];
 
@@ -53,7 +54,7 @@ export default function Stock() {
       <div className="page narrow center">
         <h1 className="main-title">{symbol}</h1>
         <p className="error" role="alert">{error}</p>
-        <p><button className="btn" onClick={() => setAttempt(attempt + 1)}>Try again</button></p>
+        <p><button className="btn" onClick={() => setAttempt(attempt + 1)}>Try Again</button></p>
         <SymbolSearch />
       </div>
     );
@@ -90,7 +91,7 @@ function View({ r }: { r: Report }) {
         </div>
       </header>
       <nav className="subnav" aria-label="Sections">
-        {NAV.map(([id, name]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>{name}</a>)}
+        {NAV.map(([id, name]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }}>{titleCase(name)}</a>)}
       </nav>
       <Overview r={r} />
       {r.notes.length > 0 && <ul className="notes card">{r.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
@@ -100,7 +101,7 @@ function View({ r }: { r: Report }) {
       <Section id="summary" title="Value and checks" learn={["value-vs-price", "margin-of-safety", "confidence"]}>
         <div className="verdict">
           <div>
-            <span className="stat-label">Price against the model</span>
+            <span className="stat-label">Price Against the Model</span>
             <strong className={`verdict-label ${v.upside !== null && Math.abs(v.upside) > 0.2 ? tone(v.upside) : ""}`}>{v.label}</strong>
             {v.value !== null && <p>The model gives {p(v.value)} a share, {signed(v.upside, 0)} from today's {p(q.price)}.</p>}
             <p className="muted">
@@ -120,8 +121,8 @@ function View({ r }: { r: Report }) {
         <p className="learn-row"><span>Learn the methods:</span>{[...new Set(v.methods.map((x) => x.learn))].map((id) => <Learn key={id} id={id} />)}</p>
         {r.flags.length > 0 ? (
           <>
-            <h3>Red flags <Learn id="red-flags" /></h3>
-            <ul className="flags">{r.flags.map((f) => <li key={f.title}><span aria-hidden="true">⚠</span><div><strong><Learn id={f.learn}>{f.title}</Learn></strong><p>{f.detail}</p></div></li>)}</ul>
+            <h3>Red Flags <Learn id="red-flags" /></h3>
+            <ul className="flags">{r.flags.map((f) => <li key={f.title}><span aria-hidden="true">⚠</span><div><strong><Learn id={f.learn}>{titleCase(f.title)}</Learn></strong><p>{f.detail}</p></div></li>)}</ul>
           </>
         ) : <p className="muted">No <Learn id="red-flags">red flags</Learn> were found in the numbers this page checks.</p>}
         <h3>Scorecard</h3>
@@ -130,7 +131,7 @@ function View({ r }: { r: Report }) {
           {r.scorecard.pillars.map((pillar) => (
             <details key={pillar.key} className="pillar">
               <summary>
-                <span>{pillar.name}</span>
+                <span>{titleCase(pillar.name)}</span>
                 <span className="meter" aria-hidden="true"><i style={{ width: `${pillar.score ?? 0}%` }} /></span>
                 <b>{pillar.passed}/{pillar.rated}</b>
               </summary>
@@ -143,7 +144,7 @@ function View({ r }: { r: Report }) {
       <PriceSection r={r} p={p} />
 
       <Section id="business" title="The business" learn={["life-cycle", "lynch-categories", "process"]}>
-        {r.profile.summary && <details><summary>What the company does</summary><p>{r.profile.summary}</p></details>}
+        {r.profile.summary && <details><summary>What the Company Does</summary><p>{r.profile.summary}</p></details>}
         <div className="stats">
           <Stat label="Market value" value={m(q.market_cap)} learn="enterprise-value" />
           {!r.financial && <Stat label="Enterprise value" value={m(q.enterprise_value)} learn="enterprise-value" note="With debt, without cash" />}
@@ -154,8 +155,8 @@ function View({ r }: { r: Report }) {
         </div>
         {r.profile.officers.length > 0 && <details><summary>Management</summary><ul>{r.profile.officers.map((o) => <li key={o.name}>{o.name}, {o.title}</li>)}</ul></details>}
         <div className="links">
-          {r.profile.website && <a className="btn small" href={r.profile.website} target="_blank" rel="noreferrer">Company website</a>}
-          {r.links.map((l) => <a key={l.url} className="btn small" href={l.url} target="_blank" rel="noreferrer">{l.name}</a>)}
+          {r.profile.website && <a className="btn small" href={r.profile.website} target="_blank" rel="noreferrer">Company Website</a>}
+          {r.links.map((l) => <a key={l.url} className="btn small" href={l.url} target="_blank" rel="noreferrer">{titleCase(l.name)}</a>)}
         </div>
       </Section>
 
@@ -216,7 +217,7 @@ function PriceSection({ r, p }: { r: Report; p: Money }) {
       </div>
       {driver && (
         <>
-          <h3>What drove the price since {day(driver.from)} <Learn id="tsr" /></h3>
+          <h3>What Drove the Price Since {day(driver.from)} <Learn id="tsr" /></h3>
           <p>The price rose or fell {signed(driver.price)} a year. The parts below multiply to that number. Growth from sales is the most repeatable; growth from a higher multiple is not.</p>
           <SignedBars title="Yearly contribution" format={(n) => pct(n, 0)} items={[
             { name: "Sales growth", value: driver.sales }, { name: "Profit margin", value: driver.margin },
@@ -248,10 +249,10 @@ function Financials({ r, periods }: { r: Report; periods: Period[] }) {
         <YearBars title={`Earnings per share (${r.currency})`} rows={periods} series={[{ name: "EPS", value: (y) => y.eps }]} format={(n) => num(n, 1)} />
         {!r.financial && <YearLines title="Margins" rows={periods} format={(n) => pct(n, 0)} series={[{ name: "Gross", value: (y) => y.gross_margin }, { name: "Operating", value: (y) => y.operating_margin }, { name: "Free cash flow", value: (y) => y.fcf_margin }]} />}
       </div>
-      <h3>Growth a year <Learn id="base-rates" /></h3>
+      <h3>Growth a Year <Learn id="base-rates" /></h3>
       <Table caption="Growth rates" head={["", "1 year", "3 years", "5 years", "10 years"]} rows={r.growth.map((g) => [g.label, ...[g.y1, g.y3, g.y5, g.y10].map((n, i) => <span key={i} className={g.label === "Share count" ? "" : tone(n)}>{signed(n)}</span>)])} />
       {r.operating_leverage !== null && <p><Learn id="operating-leverage" />: in a typical year, a 1% change in sales came with a {num(r.operating_leverage, 1)}% change in operating income.</p>}
-      <h3>Year by year</h3>
+      <h3>Year by Year</h3>
       <Table caption="Financial statements" head={[r.currency, ...periods.map((y) => y.label)]} rows={lines.map(([name, show]) => [name, ...periods.map(show)])} />
       <p className="muted">TTM is the last twelve months, to {day(r.ttm.period)}. Recent years come from Yahoo Finance and older years from SEC filings.</p>
       {r.quarters.length > 0 && (
@@ -296,7 +297,7 @@ function Returns({ r, periods }: { r: Report; periods: Period[] }) {
       <YearLines title="Return on invested capital (cut at 100%)" rows={periods} format={(n) => pct(n, 0)} series={[{ name: "ROIC", value: (y) => cap(y.roic) }]} reference={{ value: wacc, label: `Cost of capital ${pct(wacc)}` }} />
       {moat && (
         <>
-          <h3>Is there a moat? {moat.verdict} <Learn id="moat" /></h3>
+          <h3>Is There a Moat? {titleCase(moat.verdict)} <Learn id="moat" /></h3>
           <p>Return on capital was above the cost of capital in {moat.years_above_wacc} of {moat.years_measured} years. {moat.lean}</p>
           <Table caption="Margins against the industry" head={["", r.symbol, "Industry average"]} rows={[
             ["Gross margin", pct(moat.gross_margin), pct(moat.industry_gross_margin)], ["Operating margin", pct(moat.operating_margin), pct(moat.industry_operating_margin)],
@@ -385,7 +386,7 @@ function CostOfCapital({ r }: { r: Report }) {
   const c = r.cost_of_capital;
   return (
     <details>
-      <summary>How the discount rate was built: {r.financial ? `cost of equity ${pct(c.cost_of_equity)}` : `WACC ${pct(c.wacc)}`}</summary>
+      <summary>How the Discount Rate Was Built: {r.financial ? `Cost of Equity ${pct(c.cost_of_equity)}` : `WACC ${pct(c.wacc)}`}</summary>
       <Table caption="Discount rate" head={["Part", "Value", "Where it comes from"]} rows={[
         [<Learn key="1" id="wacc">Risk-free rate</Learn>, pct(c.risk_free, 2), `US Treasury 10-year, ${c.risk_free_date}`],
         [<Learn key="2" id="equity-risk-premium">Equity risk premium</Learn>, pct(c.erp, 2), `${c.erp_country}, Damodaran`],
@@ -409,7 +410,7 @@ function Multiples({ r, p }: { r: Report; p: Money }) {
   const rows: [string, ReactNode, N | undefined, N | undefined, N | undefined][] = [
     ["pe", <Learn id="pe-ratio">P/E</Learn>, c.pe, x.medians.pe, x.own_history.pe], ["forward_pe", "Forward P/E", c.forward_pe, x.medians.forward_pe, null],
     ["ev_ebitda", <Learn id="ev-ebitda">EV/EBITDA</Learn>, c.ev_ebitda, x.medians.ev_ebitda, x.own_history.ev_ebitda], ["ev_sales", "EV/Sales", c.ev_sales, x.medians.ev_sales, null],
-    ["pb", <Learn id="pb-ratio">P/B</Learn>, c.pb, x.medians.pb, x.own_history.pb], ["p_fcf", <Learn id="free-cash-flow">Price to free cash flow</Learn>, c.p_fcf, null, null],
+    ["pb", <Learn id="pb-ratio">P/B</Learn>, c.pb, x.medians.pb, x.own_history.pb], ["p_fcf", <Learn id="free-cash-flow">Price to Free Cash Flow</Learn>, c.p_fcf, null, null],
     ["p_ffo", "P/FFO", r.property_trust ? c.p_ffo : null, null, r.property_trust ? x.own_history.p_ffo : null], ["ev_nopat", "EV to profit after tax", c.ev_nopat, null, null],
   ];
   return (
@@ -417,7 +418,7 @@ function Multiples({ r, p }: { r: Report; p: Money }) {
       <Table caption="Multiples" head={["", r.symbol, "Peer median", "Own 5-year median"]} rows={rows.filter((k) => k[2] || k[3]).map(([key, name, own, peer, past]) => [key === x.primary ? <strong key={key}>{name}</strong> : <span key={key}>{name}</span>, times(own), times(peer), times(past)])} />
       {x.implied.length > 0 && (
         <>
-          <h3>Value at the peers' multiples</h3>
+          <h3>Value at the Peers' Multiples</h3>
           <ValueField price={r.quote.price} format={p} rows={x.implied.map((i) => ({ name: i.name, low: i.value, high: i.value, mid: i.value }))} />
           <p className="muted">A company with better returns and growth deserves a higher multiple than its peers. Compare the last three columns below before you call it cheap or expensive.</p>
         </>
@@ -446,7 +447,7 @@ function Classics({ r, p }: { r: Report; p: Money }) {
         {g && <Stat label="Earnings yield (EBIT/EV)" value={pct(g.earnings_yield)} learn="magic-formula" note={`10-year Treasury: ${pct(r.cost_of_capital.risk_free)}`} />}
         {g && <Stat label="Greenblatt return on capital" value={roic(g.return_on_capital)} learn="magic-formula" />}
       </div>
-      <h3>Graham's test for the defensive investor: {passed} of {r.graham.length} <Learn id="graham-defensive" /></h3>
+      <h3>Graham's Test for the Defensive Investor: {passed} of {r.graham.length} <Learn id="graham-defensive" /></h3>
       <Checks checks={r.graham} currency={r.currency} />
     </Section>
   );
@@ -469,7 +470,7 @@ function Analysts({ r, p, m }: { r: Report; p: Money; m: Money }) {
         ])} />
       ) : <p className="muted">No analyst estimates were found.</p>}
       {a.surprises.length > 0 && (
-        <><h3>Last earnings reports</h3>
+        <><h3>Last Earnings Reports</h3>
           <Table caption="Earnings surprises" head={["Quarter to", "Expected EPS", "Reported EPS", "Surprise"]} rows={a.surprises.map((s) => [day(s.quarter), num(s.estimate), num(s.actual), <span key="s" className={tone(s.surprise)}>{signed(s.surprise)}</span>])} /></>
       )}
     </Section>
@@ -488,8 +489,8 @@ function Owners({ r, m }: { r: Report; m: Money }) {
         <Stat label="Short interest" value={pct(o.short_float)} learn="short-selling" note={o.short_ratio !== null ? `${num(o.short_ratio, 1)} days to cover` : undefined} />
       </div>
       <p className="muted">Insiders sell for many reasons, such as taxes. Buying with their own money says more.</p>
-      {o.transactions.length > 0 && <details><summary>Recent insider trades</summary><Table caption="Insider trades" head={["Date", "Name", "Role", "Type", "Shares", "Value"]} rows={o.transactions.map((t) => [day(t.date), t.name, t.role ?? NONE, t.kind, compact(t.shares), m(t.value)])} /></details>}
-      {o.institutions.length > 0 && <details><summary>Largest funds</summary><Table caption="Largest funds" head={["Fund", "Share of company", "Change in holding"]} rows={o.institutions.map((i) => [i.name, pct(i.percent), signed(i.change)])} /></details>}
+      {o.transactions.length > 0 && <details><summary>Recent Insider Trades</summary><Table caption="Insider trades" head={["Date", "Name", "Role", "Type", "Shares", "Value"]} rows={o.transactions.map((t) => [day(t.date), t.name, t.role ?? NONE, t.kind, compact(t.shares), m(t.value)])} /></details>}
+      {o.institutions.length > 0 && <details><summary>Largest Funds</summary><Table caption="Largest funds" head={["Fund", "Share of company", "Change in holding"]} rows={o.institutions.map((i) => [i.name, pct(i.percent), signed(i.change)])} /></details>}
     </Section>
   );
 }

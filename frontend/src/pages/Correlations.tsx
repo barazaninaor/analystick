@@ -7,6 +7,7 @@ import { Section, Stat, Table } from "../components/ui";
 import { num, pct } from "../format";
 import { symbolList } from "../symbols";
 import type { Comparison } from "../types";
+import { titleCase } from "../titles";
 
 const EXAMPLES: [string, string][] = [
   ["Stocks, bonds, gold", "SPY,TLT,GLD,DBC,BTC-USD"], ["Big technology", "AAPL,MSFT,NVDA,GOOGL,AMZN,META"],
@@ -70,10 +71,10 @@ export default function Correlations() {
         <label>Symbols, with spaces or commas between them. You can paste a list from Excel.<input value={text} onPaste={paste} onChange={(e) => setText(e.target.value)} autoCapitalize="characters" spellCheck={false} /></label>
         <label>Returns<select value={now.basis} onChange={(e) => go({ basis: e.target.value })}><option value="monthly">Monthly</option><option value="daily">Daily</option></select></label>
         <label>Period<select value={now.years} onChange={(e) => go({ years: e.target.value })}><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option></select></label>
-        <label>Rolling window<select value={now.window} onChange={(e) => go({ window: e.target.value })}><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option></select></label>
+        <label>Rolling Window<select value={now.window} onChange={(e) => go({ window: e.target.value })}><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option></select></label>
         <button className="btn" disabled={busy}>{busy ? "Calculating" : "Calculate"}</button>
       </form>
-      <div className="chips"><span>Try</span>{EXAMPLES.map(([name, symbols]) => <button key={name} className="btn small" onClick={() => go({ symbols })}>{name}</button>)}</div>
+      <div className="chips"><span>Try</span>{EXAMPLES.map(([name, symbols]) => <button key={name} className="btn small" onClick={() => go({ symbols })}>{titleCase(name)}</button>)}</div>
       {error && <p className="error center" role="alert">{error}</p>}
       {!result && busy && <div className="loading"><div className="spinner" /></div>}
       {result && (

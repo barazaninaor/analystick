@@ -36,8 +36,8 @@ function RequireLogin() {
 
 const Missing = () => (
   <div className="page narrow center">
-    <h1 className="main-title">Page not found</h1>
-    <Link className="btn" to="/">Go to the start page</Link>
+    <h1 className="main-title">Page Not Found</h1>
+    <Link className="btn" to="/">Go to the Start Page</Link>
   </div>
 );
 

@@ -20,12 +20,12 @@ export function Overview({ r }: { r: Report }) {
       <div className="stats answer-stats">
         <div className="stat"><span className="stat-label">Business</span><span className="stat-value">{o.business ? BUSINESS[o.business] : "Unknown"}</span>{o.business_score !== null && <span className="stat-note">{o.business_score} of 100 in quality, growth and health</span>}</div>
         <div className="stat"><span className="stat-label">Price</span><span className="stat-value">{o.price ? PRICE[o.price] : "Unknown"}</span>{o.value !== null && <span className="stat-note">{p(r.quote.price)} now, {p(o.value)} {o.modelled ? "in the model" : "in the middle method"} ({signed(o.upside, 0)})</span>}</div>
-        <div className="stat"><span className="stat-label">Price with a margin of safety</span><span className="stat-value">{o.wanted_price === null ? "Unknown" : p(o.wanted_price)}</span><span className="stat-note">Leaves 25% upside to the estimated value</span></div>
+        <div className="stat"><span className="stat-label">Price with a Margin of Safety</span><span className="stat-value">{o.wanted_price === null ? "Unknown" : p(o.wanted_price)}</span><span className="stat-note">Leaves 25% upside to the estimated value</span></div>
         <div className="stat"><span className="stat-label"><Learn id="confidence">Confidence</Learn></span><span className="stat-value">{r.verdict.confidence}</span><span className="stat-note">{r.verdict.doubts[0] ? `Because of ${r.verdict.doubts[0]}` : "No large doubts in the data"}</span></div>
       </div>
       {points.length > 0 && (
         <>
-          <h3>Most important points</h3>
+          <h3>Most Important Points</h3>
           <ul className="points">
             {points.map((x) => (
               <li key={x.text}>
@@ -42,8 +42,8 @@ export function Overview({ r }: { r: Report }) {
 }
 
 const PARTS = [
-  ["strengths", "Strengths", "Inside the company"], ["weaknesses", "Weaknesses", "Inside the company"],
-  ["opportunities", "Opportunities", "Outside and ahead"], ["threats", "Threats", "Outside and ahead"],
+  ["strengths", "Strengths", "Inside the Company"], ["weaknesses", "Weaknesses", "Inside the Company"],
+  ["opportunities", "Opportunities", "Outside and Ahead"], ["threats", "Threats", "Outside and Ahead"],
 ] as const;
 
 export function Swot({ r }: { r: Report }) {

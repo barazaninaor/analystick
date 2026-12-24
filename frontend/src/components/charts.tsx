@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { day } from "../format";
 import type { N, Report } from "../types";
+import { titleCase } from "../titles";
 
 // Checked with a color-blindness validator against the card background. Fixed order.
 export const SERIES = ["#00a3cc", "#e0713a", "#8b7cf0"];
@@ -15,14 +16,14 @@ function Tip({ active, payload, label, format, title }: { active?: boolean; payl
     <div className="tip">
       <strong>{title ? title(String(label)) : String(label)}</strong>
       {payload.filter((p) => typeof p.value === "number").map((p) => (
-        <div key={String(p.dataKey)}><i style={{ background: p.color ?? SERIES[0] }} />{String(p.name)} <b>{format(p.value as number)}</b></div>
+        <div key={String(p.dataKey)}><i style={{ background: p.color ?? SERIES[0] }} />{titleCase(String(p.name))} <b>{format(p.value as number)}</b></div>
       ))}
     </div>
   );
 }
 
 const Legend = ({ names }: { names: string[] }) =>
-  names.length < 2 ? null : <div className="legend">{names.map((n, i) => <span key={n}><i style={{ background: SERIES[i] }} />{n}</span>)}</div>;
+  names.length < 2 ? null : <div className="legend">{names.map((n, i) => <span key={n}><i style={{ background: SERIES[i] }} />{titleCase(n)}</span>)}</div>;
 
 export interface Series<T> { name: string; value: (row: T) => N | undefined }
 
@@ -31,7 +32,7 @@ export function YearBars<T extends { label: string }>({ title, rows, series, for
   if (!data.some((d) => series.some((_, i) => typeof d[`s${i}`] === "number"))) return null;
   return (
     <figure className="chart">
-      <figcaption>{title}</figcaption>
+      <figcaption>{titleCase(title)}</figcaption>
       <Legend names={series.map((s) => s.name)} />
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2}>
@@ -53,7 +54,7 @@ export function YearLines<T extends { label: string }>({ title, rows, series, fo
   if (!used.length) return null;
   return (
     <figure className="chart">
-      <figcaption>{title}</figcaption>
+      <figcaption>{titleCase(title)}</figcaption>
       <Legend names={series.map((s) => s.name)} />
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
@@ -103,7 +104,7 @@ export function PriceChart({ prices, symbol, format }: { prices: NonNullable<Rep
           <button aria-pressed={compare} onClick={() => setCompare(true)}>Against S&amp;P 500</button>
         </div>
       </div>
-      <figcaption>{compare ? "Growth of 100 invested at the start" : "Daily closing price"}</figcaption>
+      <figcaption>{titleCase(compare ? "Growth of 100 invested at the start" : "Daily closing price")}</figcaption>
       <Legend names={names} />
       <ResponsiveContainer width="100%" height={320}>
         <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -127,7 +128,7 @@ export function TimeLines({ title, rows, x, keys, format, domain }: { title: str
   const ticks = dates.filter((d, i) => i > 0 && d.slice(0, 4) !== dates[i - 1].slice(0, 4));
   return (
     <figure className="chart">
-      <figcaption>{title}</figcaption>
+      <figcaption>{titleCase(title)}</figcaption>
       <Legend names={keys.map(([, name]) => name)} />
       <ResponsiveContainer width="100%" height={280}>
         <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -149,12 +150,12 @@ export function SignedBars({ title, items, format }: { title: string; items: { n
   if (!data.length) return null;
   return (
     <figure className="chart">
-      <figcaption>{title}</figcaption>
+      <figcaption>{titleCase(title)}</figcaption>
       <ResponsiveContainer width="100%" height={data.length * 38 + 34}>
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={format} minTickGap={24} />
-          <YAxis type="category" dataKey="name" tick={{ ...AXIS, fill: "#d0d6e0" }} tickLine={false} axisLine={false} width={128} />
+          <YAxis type="category" dataKey="name" tickFormatter={titleCase} tick={{ ...AXIS, fill: "#d0d6e0" }} tickLine={false} axisLine={false} width={128} />
           <Tooltip cursor={{ fill: "rgba(255,255,255,.05)" }} content={(p) => <Tip {...p} format={format} />} />
           <ReferenceLine x={0} stroke="#4b5058" />
           <Bar dataKey="value" name="Amount" radius={4} maxBarSize={20} isAnimationActive={false}>
@@ -174,7 +175,7 @@ export function ValueField({ rows, price, format }: { rows: { name: string; low:
     <div className="field" role="list" aria-label="Value estimates against today's price">
       {rows.map((row) => (
         <div key={row.name} role="listitem" className="field-row">
-          <span>{row.name}</span>
+          <span>{titleCase(row.name)}</span>
           <div className="field-track">
             {row.high > row.low
               ? <i className="range" style={{ left: at(row.low), width: `${((row.high - row.low) / top) * 100}%` }} />

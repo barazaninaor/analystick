@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CHECKLIST } from "../knowledge/checklist";
 import { Learn } from "./ui";
+import { titleCase } from "../titles";
 
 type Answer = "yes" | "no" | "unsure";
 interface Saved { answers: Record<string, Answer>; notes: string }
@@ -28,7 +29,7 @@ export function Checklist({ symbol }: { symbol: string }) {
       <p className="muted">{values.length} of {total} answered, {values.filter((v) => v === "yes").length} yes. Saved in this browser only.</p>
       {CHECKLIST.map((group) => (
         <details key={group.title}>
-          <summary>{group.title} <small>{group.items.filter((i) => state.answers[i.id]).length}/{group.items.length}</small></summary>
+          <summary>{titleCase(group.title)} <small>{group.items.filter((i) => state.answers[i.id]).length}/{group.items.length}</small></summary>
           <p><Learn id={group.learn} /></p>
           <ul className="questions">
             {group.items.map((item) => (

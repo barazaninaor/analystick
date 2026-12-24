@@ -7,6 +7,7 @@ import {
 import type { N, Period, Report } from "../types";
 import { YearBars } from "./charts";
 import { Learn, Section } from "./ui";
+import { titleCase, titled } from "../titles";
 
 const SPANS = [10, 5, 3];
 const hue = (v: N, good: number) => (v === null ? "" : v >= good ? "da-pos" : "da-neg");
@@ -17,11 +18,11 @@ const list = (years: Period[], pick: (y: Period) => N | undefined) => years.map(
 function Frame({ title, first, years, spans = true, children }: { title: string; first: string; years: Period[]; spans?: boolean; children: ReactNode }) {
   return (
     <>
-      <h3 className="da-title">{title}</h3>
+      <h3 className="da-title">{titleCase(title)}</h3>
       <div className="da-wrap" tabIndex={0} role="region" aria-label={title}>
         <table className="da-table">
           <thead><tr>
-            <th scope="col">{first}</th>{years.map((y) => <th key={y.period} scope="col">{y.label}</th>)}
+            <th scope="col">{titleCase(first)}</th>{years.map((y) => <th key={y.period} scope="col">{y.label}</th>)}
             {SPANS.map((n) => <th key={n} scope="col" className="da-avg">{spans ? `${n}Y` : ""}</th>)}
           </tr></thead>
           <tbody>{children}</tbody>
@@ -32,7 +33,7 @@ function Frame({ title, first, years, spans = true, children }: { title: string;
 }
 
 const Row = ({ label, cells, spans = [null, null, null], kind = "da-main" }: { label: ReactNode; cells: ReactNode[]; spans?: ReactNode[]; kind?: string }) => (
-  <tr className={kind}><th scope="row">{label}</th>{cells.map((c, i) => <td key={i}>{c}</td>)}{spans.map((c, i) => <td key={`s${i}`}>{c}</td>)}</tr>
+  <tr className={kind}><th scope="row">{titled(label)}</th>{cells.map((c, i) => <td key={i}>{c}</td>)}{spans.map((c, i) => <td key={`s${i}`}>{c}</td>)}</tr>
 );
 const Gap = ({ years }: { years: Period[] }) => <tr className="da-gap" aria-hidden="true"><td colSpan={years.length + 4} /></tr>;
 
@@ -136,29 +137,29 @@ function StickerCard({ r, years }: { r: Report; years: Period[] }) {
         <h4>Sticker Price</h4>
         <table>
           <tbody>
-            <tr><th scope="row">Current EPS (last 12 months)</th><td>{p(eps)}</td></tr>
-            <tr><th scope="row"><label htmlFor="r1-growth">Growth rate, %</label></th><td><input id="r1-growth" inputMode="decimal" value={typedGrowth ?? (growth === null ? "" : (growth * 100).toFixed(1))} onChange={(e) => setTypedGrowth(e.target.value)} /></td></tr>
+            <tr><th scope="row">Current EPS (Last 12 Months)</th><td>{p(eps)}</td></tr>
+            <tr><th scope="row"><label htmlFor="r1-growth">Growth Rate, %</label></th><td><input id="r1-growth" inputMode="decimal" value={typedGrowth ?? (growth === null ? "" : (growth * 100).toFixed(1))} onChange={(e) => setTypedGrowth(e.target.value)} /></td></tr>
             <tr><th scope="row"><label htmlFor="r1-pe">Future P/E</label></th><td><input id="r1-pe" inputMode="decimal" value={typedPe ?? (pe === null ? "" : pe.toFixed(1))} onChange={(e) => setTypedPe(e.target.value)} /></td></tr>
-            <tr><th scope="row">Minimum yearly return</th><td>{pct(MIN_RETURN, 0)}</td></tr>
-            <tr><th scope="row">EPS in 10 years</th><td>{p(s?.futureEps)}</td></tr>
-            <tr><th scope="row">Share price in 10 years</th><td>{p(s?.futurePrice)}</td></tr>
+            <tr><th scope="row">Minimum Yearly Return</th><td>{pct(MIN_RETURN, 0)}</td></tr>
+            <tr><th scope="row">EPS in 10 Years</th><td>{p(s?.futureEps)}</td></tr>
+            <tr><th scope="row">Share Price in 10 Years</th><td>{p(s?.futurePrice)}</td></tr>
             <tr className="da-total"><th scope="row"><Learn id="sticker-price">STICKER PRICE</Learn></th><td>{p(s?.sticker)}</td></tr>
-            <tr className="da-mos"><th scope="row">Margin of Safety price (half)</th><td>{p(s?.mos)}</td></tr>
-            <tr><th scope="row">Current market price</th><td>{p(now)}</td></tr>
+            <tr className="da-mos"><th scope="row">Margin of Safety Price (Half)</th><td>{p(s?.mos)}</td></tr>
+            <tr><th scope="row">Current Market Price</th><td>{p(now)}</td></tr>
             {status && <tr><th scope="row">Status</th><td className={status[1]}>{status[0]}</td></tr>}
-            {s && <tr><th scope="row"><Learn id="sticker-price">Payback time</Learn></th><td>{s.payback === null ? "Over 40 years" : `${num(s.payback, 1)} years`}</td></tr>}
+            {s && <tr><th scope="row"><Learn id="sticker-price">Payback Time</Learn></th><td>{s.payback === null ? "Over 40 years" : `${num(s.payback, 1)} years`}</td></tr>}
           </tbody>
         </table>
         {!s && <p className="error" role="status">{why}</p>}
       </div>
       <div>
-        <h4>Which growth rate?</h4>
+        <h4>Which Growth Rate?</h4>
         <p>Growth is the assumption that matters most. Pick a measure, or type your own number in the card.</p>
         <div className="da-choices" role="group" aria-label="Growth measure">
           {([["median", "Median of all"], ...MEASURES] as [Basis, string][]).filter(([key]) => key !== "fcf" || !r.financial).map(([key, name]) => (
             <button key={key} type="button" aria-pressed={typedGrowth === null && basis === key} disabled={choices[key].rate === null}
               onClick={() => { setBasis(key); setTypedGrowth(null); setTypedPe(null); }}>
-              <span>{name}</span><b>{pct(choices[key].rate)}</b><small>{choices[key].rate === null ? "not defined" : key === "median" && choices[key].span === 5 ? "5 or 10 years" : `${choices[key].span} years`}</small>
+              <span>{titleCase(name)}</span><b>{pct(choices[key].rate)}</b><small>{choices[key].rate === null ? "not defined" : key === "median" && choices[key].span === 5 ? "5 or 10 years" : `${choices[key].span} years`}</small>
             </button>
           ))}
         </div>

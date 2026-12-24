@@ -4,6 +4,7 @@ import { compact, money, num, pct, price as fmtPrice, roic, signed, times, tone 
 import type { Assumptions, Dcf, Grid, Report } from "../types";
 import { ValueField, YearBars } from "./charts";
 import { Learn, Stat, Table } from "./ui";
+import { titleCase } from "../titles";
 
 type Key = "growth_1" | "growth_2" | "growth_limit" | "margin_target" | "wacc" | "terminal_growth" | "ronic" | "sales_to_capital" | "tax_target";
 const FIELDS: { key: Key; label: string; hint: string; learn: string; percent: boolean; step: number }[] = [
@@ -23,7 +24,7 @@ const initial = (a: Assumptions) => Object.fromEntries(FIELDS.map((f) => [f.key,
 function Sensitivity({ title, grid, rowName, columnName, price, currency }: { title: string; grid: Grid; rowName: string; columnName: string; price: number; currency: string }) {
   return (
     <div>
-      <h4>{title}</h4>
+      <h4>{titleCase(title)}</h4>
       <Table
         caption={title}
         head={[`${rowName} \\ ${columnName}`, ...grid.columns.map((c) => pct(c))]}
@@ -82,7 +83,7 @@ export function DcfPanel({ report, dcf }: { report: Report; dcf: Dcf }) {
         ...report.verdict.methods.slice(1).map((m) => ({ name: m.name, low: m.value, high: m.value, mid: m.value })),
       ]} />
 
-      <h3>What the price already assumes <Learn id="reverse-dcf" /></h3>
+      <h3>What the Price Already Assumes <Learn id="reverse-dcf" /></h3>
       <p>
         {r.implied_growth !== null
           ? <>To be worth {show(price)}, sales must grow <strong>{pct(r.implied_growth)} a year for 10 years</strong> at the base-case margin. The base case has {pct(r.base_growth)}. </>
@@ -92,7 +93,7 @@ export function DcfPanel({ report, dcf }: { report: Report; dcf: Dcf }) {
           : <>No operating margin below 90% explains the price at base-case growth.</>}
       </p>
 
-      <h3>Change the assumptions yourself <Learn id="dcf" /></h3>
+      <h3>Change the Assumptions Yourself <Learn id="dcf" /></h3>
       <div className="editor">
         <div className="editor-fields">
           {FIELDS.map((f) => (
@@ -115,7 +116,7 @@ export function DcfPanel({ report, dcf }: { report: Report; dcf: Dcf }) {
 
       <YearBars title={`Free cash flow in the model (${currency})`} rows={result.rows.map((row) => ({ ...row, label: `Y${row.year}` }))} series={[{ name: "Free cash flow", value: (row) => row.fcff }]} format={compact} />
       <details>
-        <summary>Show the full calculation</summary>
+        <summary>Show the Full Calculation</summary>
         <Table
           caption="Cash-flow model by year"
           head={["Year", ...result.rows.map((row) => row.year)]}

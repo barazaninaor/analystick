@@ -21,7 +21,7 @@ export function NavBar() {
         <NavLink to="/portfolios" onClick={close}>Portfolios</NavLink>
         <NavLink to="/correlations" onClick={close}>Correlations</NavLink>
         <NavLink to="/knowledge" onClick={close}>Knowledge</NavLink>
-        {loggedIn ? <button type="button" onClick={() => { close(); logOut(); }}>Log out</button> : <NavLink to="/login" onClick={close}>Log in</NavLink>}
+        {loggedIn ? <button type="button" onClick={() => { close(); logOut(); }}>Log Out</button> : <NavLink to="/login" onClick={close}>Log In</NavLink>}
       </div>
     </nav>
   );
