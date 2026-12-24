@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ClipboardEvent, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { correlations } from "../api";
 import { TimeLines } from "../components/charts";
 import { Matrix } from "../components/portfolio";
 import { Section, Stat, Table } from "../components/ui";
 import { num, pct } from "../format";
+import { symbolList } from "../symbols";
 import type { Comparison } from "../types";
 
 const EXAMPLES: [string, string][] = [
@@ -25,7 +26,7 @@ export default function Correlations() {
   const [line, setLine] = useState<Comparison["rolling"]>();
   const [lineError, setLineError] = useState("");
   useEffect(() => { document.title = "Correlations | Analystick"; }, []);
-  useEffect(() => { setText(now.symbols); }, [now.symbols]);
+  useEffect(() => { setText(symbolList(now.symbols).join(", ")); }, [now.symbols]);
   useEffect(() => {
     const stop = new AbortController();
     setBusy(true); setError("");
@@ -50,14 +51,23 @@ export default function Correlations() {
     return () => stop.abort();
   }, [pair, result, query]);
 
-  const go = (change: Partial<typeof now>) => setParams({ ...now, symbols: text, ...change }, { preventScrollReset: true });
+  const go = (change: Partial<typeof now>) => setParams({ ...now, symbols: symbolList(text).join(","), ...change }, { preventScrollReset: true });
+  // A text box deletes line breaks, which would glue a copied Excel column into one word.
+  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const added = symbolList(event.clipboardData.getData("text"));
+    if (added.length < 2) return;
+    event.preventDefault();
+    const { selectionStart, selectionEnd, value } = event.currentTarget;
+    const parts = [value.slice(0, selectionStart ?? 0), added.join(" "), value.slice(selectionEnd ?? value.length)];
+    setText(symbolList(parts.join(" ")).join(", "));
+  };
   const submit = (event: FormEvent) => { event.preventDefault(); go({}); };
   return (
     <div className="page">
       <h1 className="main-title">Correlations</h1>
       <p className="lead">See which investments really move together, and which only have different names.</p>
       <form className="card checker" onSubmit={submit}>
-        <label>Symbols (stocks, funds or BTC-USD)<input value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="characters" spellCheck={false} /></label>
+        <label>Symbols, with spaces or commas between them. You can paste a list from Excel.<input value={text} onPaste={paste} onChange={(e) => setText(e.target.value)} autoCapitalize="characters" spellCheck={false} /></label>
         <label>Returns<select value={now.basis} onChange={(e) => go({ basis: e.target.value })}><option value="monthly">Monthly</option><option value="daily">Daily</option></select></label>
         <label>Period<select value={now.years} onChange={(e) => go({ years: e.target.value })}><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option></select></label>
         <label>Rolling window<select value={now.window} onChange={(e) => go({ window: e.target.value })}><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option></select></label>

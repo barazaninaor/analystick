@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import threading
 import time
 from collections import defaultdict, deque
@@ -150,7 +151,7 @@ def model_portfolios() -> dict:
 
 @app.get("/api/correlations", dependencies=[Depends(auth.current_user)])
 def correlations(symbols: str, basis: Literal["monthly", "daily"] = "monthly", years: Literal["3", "5", "10"] = "10", window: Literal["12", "24", "36"] = "36") -> dict:
-    names = list(dict.fromkeys(parse_symbol(s) for s in symbols.replace(",", " ").split()))
+    names = list(dict.fromkeys(parse_symbol(s) for s in re.split(r"[\s,;]+", symbols.strip(" ,;"))))
     if len(names) < 2:
         raise HTTPException(400, "Enter at least two different symbols.")
     try:

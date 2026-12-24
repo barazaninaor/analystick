@@ -48,3 +48,7 @@ export function companies(): Promise<Match[]> {
     .catch(() => { loading = undefined; return []; });
   return loading;
 }
+
+/** Symbols from free text: spaces, commas, tabs or the lines of a copied spreadsheet column. */
+export const symbolList = (text: string): string[] =>
+  [...new Set(text.toUpperCase().split(/[^A-Z0-9.^=-]+/).filter((s) => /[A-Z0-9]/.test(s)))];

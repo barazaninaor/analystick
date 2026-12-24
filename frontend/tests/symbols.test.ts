@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { rank, resolve, suggest, type Match } from "../src/symbols.ts";
+import { rank, resolve, suggest, type Match, symbolList } from "../src/symbols.ts";
 
 const rows: [string, string, string][] = JSON.parse(readFileSync(new URL("../public/symbols.json", import.meta.url), "utf8"));
 const list: Match[] = rows.map(([symbol, name, exchange]) => ({ symbol, name, exchange }));
@@ -37,4 +37,11 @@ test("enter opens the company that was meant", () => {
   assert.equal(open("aapl"), "AAPL");
   assert.equal(open("SPY"), "SPY");
   assert.equal(open("LUMI.TA"), "LUMI.TA");
+});
+
+test("a list of symbols can be separated by anything", () => {
+  const expected = ["AAPL", "BRK.B", "TEVA.TA", "BTC-USD"];
+  for (const text of ["aapl brk.b teva.ta btc-usd", "AAPL,BRK.B, TEVA.TA;BTC-USD", "AAPL\r\nBRK.B\r\nTEVA.TA\r\nBTC-USD\r\n", "AAPL\tBRK.B\tTEVA.TA\tBTC-USD", " \"AAPL\" | $BRK.B / TEVA.TA - BTC-USD aapl"])
+    assert.deepEqual(symbolList(text), expected);
+  assert.deepEqual(symbolList(" , "), []);
 });
