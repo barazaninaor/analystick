@@ -9,14 +9,14 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-from . import analysis, sources
+from . import analysis, auth, sources
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -31,13 +31,17 @@ _hits: dict[str, deque[float]] = defaultdict(deque)
 _hits_lock = threading.Lock()
 
 
+def visitor_address(request: Request) -> str:
+    # The hosting proxy appends the address it saw, so only the last entry is trustworthy.
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
+
+
 @app.middleware("http")
 async def limit_requests(request: Request, call_next):  # type: ignore[no-untyped-def]
     """A simple per-visitor limit, so one caller cannot get the server blocked by Yahoo."""
     if request.url.path.startswith("/api/") and request.url.path != "/api/health":
-        # The hosting proxy appends the address it saw, so only the last entry is trustworthy.
-        forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
-        visitor = forwarded or (request.client.host if request.client else "unknown")
+        visitor = visitor_address(request)
         now = time.monotonic()
         with _hits_lock:
             if len(_hits) > 5000:
@@ -55,7 +59,7 @@ async def limit_requests(request: Request, call_next):  # type: ignore[no-untype
 
 # Added last so that it wraps everything, including the "too many requests" answer.
 ALLOWED_ORIGINS = [origin for origin in os.environ.get("ALLOWED_ORIGINS", "").split(",") if origin]
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
 
 def parse_symbol(raw: str) -> str:
@@ -72,6 +76,22 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+class Credentials(BaseModel):
+    username: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=200)
+
+
+@app.exception_handler(auth.Unavailable)
+def login_unavailable(request: Request, error: auth.Unavailable) -> JSONResponse:
+    LOG.error("Login is unavailable: %s", error)
+    return JSONResponse({"detail": "Login is not available right now. Try again in a minute."}, 503)
+
+
+@app.post("/api/login")
+def login(body: Credentials, request: Request) -> dict[str, str]:
+    return {"token": auth.login(visitor_address(request), body.username, body.password)}
+
+
 @app.get("/api/search")
 def search(q: str = "") -> list[dict]:
     query = q.strip()[:40]
@@ -84,7 +104,7 @@ def search(q: str = "") -> list[dict]:
         return []
 
 
-@app.get("/api/analyze/{symbol}")
+@app.get("/api/analyze/{symbol}", dependencies=[Depends(auth.current_user)])
 def analyze(symbol: str) -> dict:
     name = parse_symbol(symbol)
     try:
@@ -112,7 +132,7 @@ class Changes(BaseModel):
     tax_target: float | None = None
 
 
-@app.post("/api/dcf/{symbol}")
+@app.post("/api/dcf/{symbol}", dependencies=[Depends(auth.current_user)])
 def dcf(symbol: str, changes: Changes) -> dict:
     name = parse_symbol(symbol)
     analyze(name)  # reports a bad symbol the same way as the main page

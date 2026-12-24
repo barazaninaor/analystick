@@ -1,12 +1,14 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, Link, Outlet, RouterProvider, ScrollRestoration } from "react-router-dom";
+import { createBrowserRouter, Link, Navigate, Outlet, RouterProvider, ScrollRestoration, useLocation } from "react-router-dom";
+import { useLoggedIn } from "./auth";
 import { Footer } from "./components/Footer";
 import { NavBar } from "./components/NavBar";
 import { Home } from "./pages/Home";
 import "./styles.css";
 
 const Stock = lazy(() => import("./pages/Stock"));
+const Login = lazy(() => import("./pages/Login"));
 const Knowledge = lazy(() => import("./pages/Knowledge"));
 
 function Layout() {
@@ -24,6 +26,11 @@ function Layout() {
   );
 }
 
+function RequireLogin() {
+  const { pathname } = useLocation();
+  return useLoggedIn() ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname }} />;
+}
+
 const Missing = () => (
   <div className="page narrow center">
     <h1 className="main-title">Page not found</h1>
@@ -36,7 +43,8 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: "/", element: <Home /> },
-      { path: "/stock/:symbol", element: <Stock /> },
+      { element: <RequireLogin />, children: [{ path: "/stock/:symbol", element: <Stock /> }] },
+      { path: "/login", element: <Login /> },
       { path: "/knowledge", element: <Knowledge /> },
       { path: "*", element: <Missing /> },
     ],

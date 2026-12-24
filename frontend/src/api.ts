@@ -1,3 +1,4 @@
+import { setToken, token } from "./auth";
 import type { Match } from "./symbols";
 import type { Assumptions, DcfResult, Report } from "./types";
 
@@ -8,9 +9,21 @@ if (API) fetch(`${API}/api/health`).catch(() => undefined);
 
 async function read<T>(response: Response): Promise<T> {
   if (response.ok) return response.json();
+  if (response.status === 401) setToken(null);
   const body = await response.json().catch(() => null);
   const detail = body?.detail;
   throw new Error(typeof detail === "string" ? detail : "Something went wrong. Try again in a minute.");
+}
+
+const signed = (): Record<string, string> => { const value = token(); return value ? { Authorization: `Bearer ${value}` } : {}; };
+
+export async function logIn(username: string, password: string) {
+  const response = await fetch(`${API}/api/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+  setToken((await read<{ token: string }>(response)).token);
+}
+export function logOut() {
+  reports.clear();
+  setToken(null);
 }
 
 const reports = new Map<string, { at: number; report: Report }>();
@@ -23,7 +36,7 @@ export function savedReport(symbol: string): Report | undefined {
 }
 
 export async function analyze(symbol: string, signal: AbortSignal): Promise<Report> {
-  const report = await read<Report>(await fetch(`${API}/api/analyze/${encodeURIComponent(symbol)}`, { signal }));
+  const report = await read<Report>(await fetch(`${API}/api/analyze/${encodeURIComponent(symbol)}`, { signal, headers: signed() }));
   reports.set(symbol, { at: Date.now(), report });
   return report;
 }
@@ -35,6 +48,6 @@ export interface CustomDcf { assumptions: Assumptions; result: DcfResult; upside
 export const customDcf = async (symbol: string, changes: Partial<Assumptions>, signal: AbortSignal) =>
   read<CustomDcf>(
     await fetch(`${API}/api/dcf/${encodeURIComponent(symbol)}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(changes), signal,
+      method: "POST", headers: { "Content-Type": "application/json", ...signed() }, body: JSON.stringify(changes), signal,
     }),
   );

@@ -1,14 +1,17 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import analysis, main, sources
+from app import analysis, auth, main, sources
 
 client = TestClient(main.app)
 
 
 @pytest.fixture(autouse=True)
-def fresh_limit():
+def logged_in():
     main._hits.clear()
+    main.app.dependency_overrides[auth.current_user] = lambda: 1
+    yield
+    main.app.dependency_overrides.clear()
 
 
 def failing(error):

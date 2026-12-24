@@ -1,4 +1,4 @@
-# One free web service: Python serves the API and the React app. No database.
+# One free web service: Python serves the API and the React app. Accounts come from the Nalpha database.
 services:
   - type: web
     name: analystick
@@ -7,4 +7,6 @@ services:
     envVars:
       - key: ALLOWED_ORIGINS
         value: https://barazaninaor.github.io
+      - key: DATABASE_URL # the same address as in Nalpha
+        sync: false
     healthCheckPath: /api/health

@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { logOut } from "../api";
+import { useLoggedIn } from "../auth";
 
 export function NavBar() {
   const [open, setOpen] = useState(false);
+  const loggedIn = useLoggedIn();
   const close = () => setOpen(false);
   return (
     <nav className="navbar">
@@ -16,6 +19,7 @@ export function NavBar() {
       <div className={`nav-links ${open ? "open" : ""}`}>
         <NavLink to="/" end onClick={close}>Analyze</NavLink>
         <NavLink to="/knowledge" onClick={close}>Knowledge</NavLink>
+        {loggedIn ? <button type="button" onClick={() => { close(); logOut(); }}>Log out</button> : <NavLink to="/login" onClick={close}>Log in</NavLink>}
       </div>
     </nav>
   );
