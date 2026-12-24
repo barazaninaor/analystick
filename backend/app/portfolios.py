@@ -22,7 +22,8 @@ import pandas as pd
 import yfinance as yf
 
 from . import cache, sources
-from .portfolio_list import ASSETS, GROUPS, PORTFOLIOS, SINGLE_STOCKS, STOCK_INCOME
+from .portfolio_list import ASSETS, GROUPS, PORTFOLIOS, STOCK_INCOME
+from .stock_list import STOCKS
 
 LOG = logging.getLogger(__name__)
 SNAPSHOT = Path(__file__).with_name("portfolio_snapshot.json")
@@ -72,6 +73,13 @@ def income(paid: pd.Series, price: float, until: str) -> tuple[float, float | No
 
 
 def download(symbols: list[str], until: str) -> dict[str, Any]:
+    assets = {}
+    for start in range(0, len(symbols), 40):  # in parts, because the free server has little memory
+        assets |= _download(symbols[start:start + 40], until)
+    return {"month": until, "assets": assets}
+
+
+def _download(symbols: list[str], until: str) -> dict[str, Any]:
     frame = yf.download(symbols, period="11y", auto_adjust=False, actions=True, progress=False, group_by="column", threads=8)
     assets = {}
     for symbol in symbols:
@@ -85,7 +93,7 @@ def download(symbols: list[str], until: str) -> dict[str, Any]:
             "price": [round(float(v), 4) for v in price / price.iloc[0] * 100],
             "yield": round(paid, 5), "growth": None if growth is None else round(growth, 4),
         }
-    return {"month": until, "assets": assets}
+    return assets
 
 
 def _refresh() -> None:
@@ -171,22 +179,25 @@ def evaluate(portfolio: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any
     paid = float(weights @ yields)
     # growth of the income, for dividends only (interest just follows the interest rate): each holding counts by how much of the income it pays
     payers = [i for i, y in enumerate(yields) if y > 0]
-    known = paid > 0 and all(symbols[i] in STOCK_INCOME and assets[symbols[i]]["growth"] is not None for i in payers)
+    grown = [i for i in payers if assets[symbols[i]]["growth"] is not None]  # a new payer has no five years yet
+    base = float(sum(weights[i] * yields[i] for i in grown))
+    known = paid > 0 and all(symbols[i] in STOCK_INCOME for i in payers) and base > 0.9 * paid
     spent = grow(weights, price[1:] / price[:-1] - 1)
     months = pd.period_range(end=stored["month"], periods=count, freq="M")
     return {
         **{k: portfolio[k] for k in ("id", "group", "name", "idea", "watch")},
+        "kind": "stocks" if set(symbols) <= set(STOCKS) else "funds",
         "from": str(months[0]), "to": str(months[-1]), "years": round((count - 1) / 12, 1),
         "stats": {
             **stats, "yield": paid, "average_correlation": average_pair(matrix),
             "with_market": correlation(np.column_stack([value[1:] / value[:-1], market[1:] / market[:-1]]))[0][1],
             "risk_removed": 1 - stats["volatility"] / alone if alone else None,
-            "income_growth": sum(weights[i] * yields[i] * assets[symbols[i]]["growth"] for i in payers) / paid if known else None,
+            "income_growth": sum(weights[i] * yields[i] * assets[symbols[i]]["growth"] for i in grown) / base if known else None,
             "cagr_income_spent": float(spent[-1]) ** (12 / (count - 1)) - 1,
         },
         "market": describe(market, cash=cash_returns),
         "holdings": [
-            {"symbol": s, "name": ASSETS[s][0], "what": ASSETS[s][1], "weight": portfolio["weights"][s] / 100, "stock": s in SINGLE_STOCKS,
+            {"symbol": s, "name": ASSETS[s][0], "what": ASSETS[s][1], "weight": portfolio["weights"][s] / 100, "stock": s in STOCKS,
              "yield": assets[s]["yield"], **{k: v for k, v in describe(total[:, i]).items() if k in ("cagr", "volatility", "worst_fall")}}
             for i, s in enumerate(symbols)
         ],

@@ -19,10 +19,22 @@ def test_list_is_complete():
 
 
 def test_groups_do_what_they_promise():
-    by = lambda group, key: [p["stats"][key] for p in REPORT.values() if p["group"] == group]
+    by = lambda group, key, kind="funds": [p["stats"][key] for p in REPORT.values() if p["group"] == group and p["kind"] == kind]
     assert max(by("low", "average_correlation")) < 0.35 < 0.65 < min(by("high", "average_correlation"))
     assert max(by("solid", "volatility")) < 0.12 < min(by("aggressive", "volatility"))
-    assert min(by("income", "yield")) > 0.035 > max(by("dividend", "yield"))
+    assert max(by("low", "average_correlation", "stocks")) + 0.15 < min(by("high", "average_correlation", "stocks"))
+    assert max(by("solid", "volatility", "stocks")) < 0.14 < min(by("aggressive", "volatility", "stocks"))
+    for kind in ("funds", "stocks"):
+        assert min(by("income", "yield", kind)) > 0.035 > max(by("dividend", "yield", kind))
+
+
+def test_stock_portfolios_have_every_size_for_every_goal():
+    sizes = {(p["group"], len(p["holdings"])) for p in REPORT.values() if p["kind"] == "stocks"}
+    assert sizes == {(g["id"], n) for g in GROUPS for n in (5, 10, 15, 20)}
+    assert {p["kind"] for p in REPORT.values()} == {"funds", "stocks"}
+
+
+def test_yield_stretch_pays_the_most():
     assert max(REPORT.values(), key=lambda p: p["stats"]["yield"])["id"] == "yield-stretch"
 
 

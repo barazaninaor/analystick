@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { loadPortfolios, savedPortfolios } from "../api";
 import { NONE, num } from "../format";
+import type { Holding } from "../types";
 import type { N, PortfolioReport } from "../types";
 
 export function usePortfolios() {
@@ -14,6 +15,18 @@ export function usePortfolios() {
   }, [report]);
   return { report: report as PortfolioReport | undefined, error };
 }
+
+/** 0.4 is "40%" and a fifteenth is "6.7%". */
+export const weight = (value: number) => `${Math.round(value * 1000) / 10}%`;
+export const mix = (holdings: Holding[]) => holdings.every((h) => h.weight === holdings[0].weight) && holdings.length > 4
+  ? `${weight(holdings[0].weight)} each: ${holdings.map((h) => h.symbol).join(", ")}`
+  : holdings.map((h) => `${h.symbol} ${weight(h.weight)}`).join(" · ");
+
+/** Single stocks were picked knowing how the last ten years ended. */
+export const Hindsight = () => (
+  <p className="watch"><strong>Read the results with care:</strong> these companies were chosen at the end of 2026, when it was already known that they had survived and mostly done well.
+    Nobody could have picked this list ten years ago, so the past return is much higher than what you should expect. The volatility and the correlations tell you more.</p>
+);
 
 export const Waiting = ({ error }: { error: string }) => (
   <div className="loading">{error ? <p className="error" role="alert">{error}</p> : <><div className="spinner" /><p>Calculating the portfolios</p><small>The first visit can take up to a minute.</small></>}</div>

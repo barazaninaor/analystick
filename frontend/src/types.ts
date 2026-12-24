@@ -118,7 +118,7 @@ export interface PortfolioStats extends Risk {
 }
 export interface Holding extends Risk { symbol: string; name: string; what: string; weight: number; stock: boolean; yield: number }
 export interface Portfolio {
-  id: string; group: string; name: string; idea: string; watch: string; from: string; to: string; years: number;
+  id: string; group: string; kind: "funds" | "stocks"; name: string; idea: string; watch: string; from: string; to: string; years: number;
   stats: PortfolioStats; market: Risk & { worst_year: N; sharpe: N }; holdings: Holding[]; correlation: N[][];
   growth: { month: string; portfolio: number; market: number }[];
 }

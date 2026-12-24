@@ -1,6 +1,8 @@
-"""The model portfolios: what they hold and why. All results are calculated in portfolios.py."""
+"""The model portfolios of funds: what they hold and why. All results are calculated in portfolios.py."""
 
 from __future__ import annotations
+
+from .stock_list import STOCK_PORTFOLIOS, STOCKS
 
 GROUPS = [
     {"id": "low", "title": "Low correlation", "intro": "Parts that move for different reasons, so one bad event rarely hurts everything at once."},
@@ -12,7 +14,7 @@ GROUPS = [
 ]
 
 # symbol: (name, what it is)
-ASSETS = {
+FUNDS = {
     "VTI": ("Vanguard Total Stock Market", "All US stocks"),
     "SPY": ("SPDR S&P 500", "500 large US companies"),
     "QQQ": ("Invesco QQQ", "Nasdaq 100, mostly technology"),
@@ -67,16 +69,10 @@ ASSETS = {
     "BTAL": ("AGF Anti-Beta", "Gains when calm stocks beat wild ones"),
     "UUP": ("Invesco US Dollar Index", "The dollar against other currencies"),
     "BTC-USD": ("Bitcoin", "The coin itself"),
-    "KO": ("Coca-Cola", "Drinks"), "PG": ("Procter & Gamble", "Household goods"), "JNJ": ("Johnson & Johnson", "Health care"),
-    "PEP": ("PepsiCo", "Drinks and snacks"), "CL": ("Colgate-Palmolive", "Household goods"), "EMR": ("Emerson Electric", "Industrial automation"),
-    "LOW": ("Lowe's", "Home improvement stores"), "ITW": ("Illinois Tool Works", "Industrial equipment"),
-    "V": ("Visa", "Card network"), "MA": ("Mastercard", "Card network"), "SPGI": ("S&P Global", "Credit ratings and market data"),
-    "MCO": ("Moody's", "Credit ratings"), "MSFT": ("Microsoft", "Software and cloud"), "AVGO": ("Broadcom", "Chips and software"),
-    "COST": ("Costco", "Membership stores"), "HD": ("Home Depot", "Home improvement stores"),
 }
-SINGLE_STOCKS = {"KO", "PG", "JNJ", "PEP", "CL", "EMR", "LOW", "ITW", "V", "MA", "SPGI", "MCO", "MSFT", "AVGO", "COST", "HD"}
+ASSETS = {**FUNDS, **STOCKS}
 # Holdings whose income is dividends, so its growth says something about the companies.
-STOCK_INCOME = SINGLE_STOCKS | {"VTI", "SPY", "VIG", "DGRO", "SCHD", "DGRW", "NOBL", "VIGI", "HDV", "GLD"}
+STOCK_INCOME = set(STOCKS) | {"VTI", "SPY", "VIG", "DGRO", "SCHD", "DGRW", "NOBL", "VIGI", "HDV", "GLD"}
 
 
 def _portfolio(group: str, id: str, name: str, weights: dict[str, float], idea: str, watch: str) -> dict:
@@ -125,9 +121,6 @@ PORTFOLIOS = [
     _portfolio("aggressive", "core-and-rockets", "Core and Rockets", {"VTI": 65, "SMH": 15, "IGV": 15, "BTC-USD": 5},
                "Two thirds in the whole market, and small positions that can multiply or go to nearly nothing.",
                "Bitcoin has no cash flow, so it cannot be valued. Its past gains came from a tiny start and cannot repeat at that size."),
-    _portfolio("aggressive", "toll-booths", "Toll Booths", {"V": 20, "MA": 20, "SPGI": 20, "MCO": 20, "MSFT": 20},
-               "Five companies that collect a small fee from much of the world's business, with wide moats and little capital.",
-               "Only five stocks, and two pairs of direct competitors. New rules on fees or ratings would hurt several at once."),
     _portfolio("aggressive", "digital-barbell", "Digital Barbell", {"QQQ": 60, "GLD": 25, "SHY": 10, "BTC-USD": 5},
                "Strong growth on one side, old-fashioned safety on the other, and nothing in the middle.",
                "Gold and Bitcoin both had an unusually strong decade. Do not expect the same again."),
@@ -157,12 +150,6 @@ PORTFOLIOS = [
     _portfolio("dividend", "raisers", "Steady Raisers", {"VIG": 40, "DGRO": 35, "SCHD": 25},
                "Three broad funds of companies that keep raising the dividend. Hundreds of companies, almost no work.",
                "The funds overlap a lot. The dividend today is low, so this needs time."),
-    _portfolio("dividend", "dividend-royalty", "Dividend Royalty", {"KO": 12.5, "PG": 12.5, "JNJ": 12.5, "PEP": 12.5, "CL": 12.5, "EMR": 12.5, "LOW": 12.5, "ITW": 12.5},
-               "Eight companies known for raising the dividend for about fifty years or more, through wars, inflation and recessions.",
-               "Half sell everyday goods and grow slowly. A long record is not a promise, and some famous ones did cut."),
-    _portfolio("dividend", "young-compounders", "Young Compounders", {"MSFT": 20, "V": 20, "HD": 20, "COST": 15, "SPGI": 15, "AVGO": 10},
-               "A small dividend that grows quickly, from companies with high returns on capital.",
-               "The list was made knowing who won. That makes the past result look much better than what you could have expected then."),
     _portfolio("dividend", "world-raisers", "Raisers Around the World", {"VIG": 50, "VIGI": 30, "NOBL": 20},
                "Dividend growth without depending only on the US and the dollar.",
                "Dividends outside the US change with the currency and with profits, so the payment is less steady."),
@@ -186,3 +173,4 @@ PORTFOLIOS = [
                "The highest payment on this page. It shows what a very high yield really costs.",
                "Compare the total return with the result when the income is spent. Part of a high yield can be your own capital coming back."),
 ]
+PORTFOLIOS += STOCK_PORTFOLIOS

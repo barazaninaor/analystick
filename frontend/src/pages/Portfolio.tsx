@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { TimeLines } from "../components/charts";
-import { Matrix, usePortfolios, Waiting } from "../components/portfolio";
+import { Hindsight, Matrix, usePortfolios, Waiting, weight } from "../components/portfolio";
 import { Learn, Section, Stat, Table } from "../components/ui";
 import { num, pct } from "../format";
 import { titleCase } from "../titles";
@@ -16,13 +16,14 @@ export default function PortfolioPage() {
   const s = p.stats;
   const symbols = p.holdings.map((h) => h.symbol);
   const average = s.average_correlation ?? 0;
-  const others = report.portfolios.filter((x) => x.group === p.group && x.id !== p.id);
+  const others = report.portfolios.filter((x) => x.group === p.group && x.kind === p.kind && x.id !== p.id);
   return (
     <div className="page">
-      <Link to={`/portfolios?goal=${p.group}`}>← {titleCase(report.groups.find((g) => g.id === p.group)?.title ?? "")}</Link>
+      <Link to={`/portfolios?kind=${p.kind}&goal=${p.group}`}>← {titleCase(report.groups.find((g) => g.id === p.group)?.title ?? "")}</Link>
       <div className="stock-head"><h1>{p.name}</h1></div>
       <p className="intro">{p.idea}</p>
       <p className="watch"><strong>Watch out:</strong> {p.watch}</p>
+      {p.kind === "stocks" && <Hindsight />}
 
       <Section id="result" title="How it did" learn={["portfolio-mix", "risk"]} intro={`Tested over ${num(p.years, 1)} years, ${p.from} to ${p.to}. The past is not a forecast.`}>
         <div className="stats">
@@ -40,7 +41,7 @@ export default function PortfolioPage() {
       <Section id="holdings" title="What it holds" learn={["position-sizing"]}>
         <Table caption="Holdings" head={["Holding", "Weight", "Return a year", "Volatility", "Largest fall", "Yield"]} rows={p.holdings.map((h) => [
           <>{h.stock ? <Link to={`/stock/${h.symbol}`}>{h.symbol}</Link> : h.symbol} <span className="what">{h.name}. {h.what}</span></>,
-          pct(h.weight, h.weight * 100 % 1 ? 1 : 0), pct(h.cagr), pct(h.volatility), pct(h.worst_fall), pct(h.yield),
+          weight(h.weight), pct(h.cagr), pct(h.volatility), pct(h.worst_fall), pct(h.yield),
         ])} />
         {p.holdings.some((h) => h.stock) && <p className="muted">Click a stock for its full analysis.</p>}
       </Section>
