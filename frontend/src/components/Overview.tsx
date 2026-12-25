@@ -1,6 +1,7 @@
 import { price as fmtPrice, signed } from "../format";
 import type { Report, SwotPoint } from "../types";
 import { Learn, Section } from "./ui";
+import { ValueSummary } from "./ValueSummary";
 
 const ANSWERS = { yes: "Yes, by these tests", maybe: "Maybe", no: "Not at today's price", unknown: "Cannot tell" };
 const BUSINESS = { good: "Good", mixed: "Mixed", weak: "Weak" };
@@ -23,6 +24,7 @@ export function Overview({ r }: { r: Report }) {
         <div className="stat"><span className="stat-label">Price with a Margin of Safety</span><span className="stat-value">{o.wanted_price === null ? "Unknown" : p(o.wanted_price)}</span><span className="stat-note">Leaves 25% upside to the estimated value</span></div>
         <div className="stat"><span className="stat-label"><Learn id="confidence">Confidence</Learn></span><span className="stat-value">{r.verdict.confidence}</span><span className="stat-note">{r.verdict.doubts[0] ? `Because of ${r.verdict.doubts[0]}` : "No large doubts in the data"}</span></div>
       </div>
+      <ValueSummary r={r} />
       {points.length > 0 && (
         <>
           <h3>Most Important Points</h3>

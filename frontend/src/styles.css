@@ -151,6 +151,9 @@ thead th:first-child { background: #161b22; color: #8b949e; }
 tbody tr:hover > * { background: #1c2128; }
 
 .da-title { color: #c9d1d9; font-size: 19px; border-left: 4px solid #58a6ff; padding-left: 15px; margin: 32px 0 16px; }
+.value-table { font-size: 15px; } .value-table th:first-child { white-space: normal; } .value-table th small { display: block; color: #8b949e; font-weight: 400; }
+.value-table td { font-weight: 600; } .value-table tbody tr:last-child > * { border-top: 2px solid #30363d; }
+@media (max-width: 768px) { .value-table { font-size: 13px; } .value-table :is(th, td) { padding: 10px 7px; } }
 .da-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; min-width: 1090px; }
 .da-table th, .da-table td { padding: 10px 7px; }
 .da-table th:first-child { width: 190px; padding-left: 16px; z-index: 2; }

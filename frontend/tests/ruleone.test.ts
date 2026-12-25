@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cagr, changes, fcfToDebt, firstBasis, futurePe, growthChoices, simpleRoic, stickerPrice } from "../src/ruleone.ts";
+import { cagr, changes, fcfToDebt, firstBasis, futurePe, growthChoices, ruleOneValue, simpleRoic, stickerPrice } from "../src/ruleone.ts";
 import type { Period } from "../src/types.ts";
 
 const near = (a: number | null, b: number, by = 1e-9) => assert.ok(a !== null && Math.abs(a - b) < by, `${a} is not ${b}`);
@@ -53,4 +53,14 @@ test("missing debt is not treated as zero debt", () => {
   assert.equal(simpleRoic(year({ nopat: 10, equity: 50 })), null);
   near(simpleRoic(year({ nopat: 10, equity: 50, debt: 50, long_term_debt: 40 })), 0.1);
   assert.equal(fcfToDebt(year({ fcf: 10 })), null);
+});
+
+test("the needed growth gives a sticker price equal to today's price", () => {
+  const years = Array.from({ length: 11 }, (_, i) => year({ bvps: 1.3 ** i, eps: 1.1 ** i, revenue: 1.08 ** i, fcf: 1.05 ** i }));
+  const v = ruleOneValue(years, 3.72, 234.54)!;
+  near(v.growth, 0.3);
+  near(v.pe, 60);
+  near(v.needed, 0.202, 1e-3);
+  near(stickerPrice(3.72, v.needed, futurePe(v.needed!), 234.54)!.sticker, 234.54, 1e-6);
+  assert.equal(ruleOneValue(years, -1, 10), null);
 });

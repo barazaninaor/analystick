@@ -77,3 +77,22 @@ export function stickerPrice(eps: N | undefined, growth: N, pe: N, price: number
   }
   return { futureEps, futurePrice, sticker, mos: sticker / 2, payback };
 }
+
+export interface RuleOneValue { basis: Basis; growth: number; span: number; pe: number; sticker: Sticker; needed: N }
+/** The sticker price with the starting choices of the Rule #1 table, and the growth that would make it equal to today's price. */
+export function ruleOneValue(years: Period[], eps: N | undefined, price: number): RuleOneValue | null {
+  const choices = growthChoices(years);
+  const basis = firstBasis(choices);
+  const { rate, span } = choices[basis];
+  if (rate === null || rate <= 0) return null;
+  const at = (growth: number) => stickerPrice(eps, growth, futurePe(growth), price);
+  const sticker = at(rate);
+  if (!sticker) return null;
+  let [low, high] = [0, 1];
+  if (at(high)!.sticker < price) return { basis, growth: rate, span, pe: futurePe(rate), sticker, needed: null };
+  for (let i = 0; i < 50; i++) {
+    const middle = (low + high) / 2;
+    if (at(middle)!.sticker < price) low = middle; else high = middle;
+  }
+  return { basis, growth: rate, span, pe: futurePe(rate), sticker, needed: high };
+}
