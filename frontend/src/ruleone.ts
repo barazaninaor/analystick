@@ -3,7 +3,8 @@ import type { N, Period } from "./types";
 /** Phil Town's Rule #1 numbers, for ten full years. Ten years of growth need eleven year-ends. */
 export const GOOD_GROWTH = 0.1;
 export const MIN_RETURN = 0.15;
-export const MAX_GROWTH = 0.15;
+/** Very few companies grow faster than this for ten years. Used for a warning, never to change the number. */
+export const FAST_GROWTH = 0.15;
 export const YEARS_AHEAD = 10;
 export const FCF_TO_DEBT = 1 / 3;
 
@@ -55,8 +56,11 @@ export function growthChoices(years: Period[]): Record<Basis, { rate: N; span: n
   return { ...all, median: { rate: median(found.map((c) => c.rate)), span: found.every((c) => c.span === 10) ? 10 : 5 } };
 }
 
-/** The lower of twice the growth rate and the P/E the market usually paid. */
-export const futurePe = (growth: number, usualPe: N) => Math.min(growth * 200, usualPe ?? Infinity);
+/** Book value growth, as Phil Town suggests. The median steps in when book value is negative or shrinking. */
+export const firstBasis = (choices: Record<Basis, { rate: N }>): Basis => ((choices.bvps.rate ?? 0) > 0 ? "bvps" : "median");
+
+/** Twice the growth rate: 12% growth gives a P/E of 24. */
+export const futurePe = (growth: number) => growth * 200;
 
 export interface Sticker { futureEps: number; futurePrice: number; sticker: number; mos: number; payback: N }
 export function stickerPrice(eps: N | undefined, growth: N, pe: N, price: number): Sticker | null {

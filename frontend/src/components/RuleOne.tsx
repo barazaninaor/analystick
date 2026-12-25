@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { NONE, num, pct, price as fmtPrice, roic } from "../format";
 import {
-  average, cagr, changes, FCF_TO_DEBT, fcfToDebt, futurePe, GOOD_GROWTH, growthChoices, MAX_GROWTH, MEASURES, median, MIN_RETURN,
+  average, cagr, changes, FCF_TO_DEBT, fcfToDebt, FAST_GROWTH, firstBasis, futurePe, GOOD_GROWTH, growthChoices, MEASURES, median, MIN_RETURN,
   simpleRoic, stickerPrice, type Basis,
 } from "../ruleone";
 import type { N, Period, Report } from "../types";
@@ -113,22 +113,49 @@ export function RuleOne({ r }: { r: Report }) {
 function StickerCard({ r, years }: { r: Report; years: Period[] }) {
   const choices = useMemo(() => growthChoices(years), [years]);
   const usualPe = median(years.slice(-10).map((y) => y.pe));
-  const [basis, setBasis] = useState<Basis>("median");
+  const estimate = (label: string) => r.analysts.estimates.find((e) => e.label === label);
+  const [thisYear, nextYear] = [estimate("This year"), estimate("Next year")];
+
+  const measures = MEASURES.filter(([key]) => key !== "fcf" || !r.financial);
+  const past: Choice[] = [...measures, ["median", "Median of all"] as [Basis, string]].map(([key, name]) => {
+    const { rate, span } = choices[key];
+    return { key, name, value: rate, note: rate === null ? "not defined" : key === "median" && span === 5 ? "5 or 10 years" : `last ${span} years` };
+  });
+  const forecasts: Choice[] = [
+    { key: "a-eps5", name: "EPS, next 5 years", value: r.analysts.eps_next_5y ?? null, note: "a year" },
+    { key: "a-eps0", name: "EPS, this year", value: thisYear?.eps_growth ?? null, note: "one year only" },
+    { key: "a-eps1", name: "EPS, next year", value: nextYear?.eps_growth ?? null, note: "one year only" },
+    { key: "a-rev0", name: "Revenue, this year", value: thisYear?.revenue_growth ?? null, note: "one year only" },
+    { key: "a-rev1", name: "Revenue, next year", value: nextYear?.revenue_growth ?? null, note: "one year only" },
+  ];
+  const profits: Choice[] = [
+    { key: "ttm", name: "Last 12 months", value: r.ttm.eps ?? null, note: "reported" },
+    { key: "eps0", name: "This year", value: thisYear?.eps ?? null, note: "analysts" },
+    { key: "eps1", name: "Next year", value: nextYear?.eps ?? null, note: "analysts" },
+  ];
+
+  const [growthKey, setGrowthKey] = useState<string>(() => firstBasis(choices));
+  const [peKey, setPeKey] = useState("double");
+  const [epsKey, setEpsKey] = useState("ttm");
   const [typedGrowth, setTypedGrowth] = useState<string | null>(null);
   const [typedPe, setTypedPe] = useState<string | null>(null);
   const read = (text: string) => (text.trim() === "" || !Number.isFinite(Number(text)) ? null : Number(text));
+  const pick = (list: Choice[], key: string) => list.find((c) => c.key === key)?.value ?? null;
 
-  const history = choices[basis].rate;
   const typed = typedGrowth === null ? null : read(typedGrowth);
-  const growth = typedGrowth !== null ? (typed === null ? null : typed / 100) : history === null ? null : Math.min(history, MAX_GROWTH);
-  const autoPe = growth !== null && growth > 0 ? futurePe(growth, usualPe) : null;
-  const pe = typedPe !== null ? read(typedPe) : autoPe;
-  const eps = r.ttm.eps ?? null;
+  const growth = typedGrowth !== null ? (typed === null ? null : typed / 100) : pick([...past, ...forecasts], growthKey);
+  const multiples: Choice[] = [
+    { key: "double", name: "Twice the growth", value: growth !== null && growth > 0 ? futurePe(growth) : null, note: "Rule #1" },
+    { key: "usual", name: "Usual P/E", value: usualPe, note: "median, past years" },
+    { key: "forward", name: "Forward P/E", value: r.multiples.company.forward_pe ?? null, note: "analysts, next year" },
+  ];
+  const pe = typedPe !== null ? read(typedPe) : pick(multiples, peKey);
+  const eps = pick(profits, epsKey);
   const now = r.quote.price;
   const s = stickerPrice(eps, growth, pe, now);
   const p = (v: N | undefined) => fmtPrice(v, r.currency);
   const status = !s ? null : now <= s.mos ? ["BELOW MARGIN OF SAFETY PRICE", "da-pos"] : now <= s.sticker ? ["BELOW STICKER PRICE", "da-pos"] : ["ABOVE STICKER PRICE", "da-neg"];
-  const why = eps === null || eps <= 0 ? "The company has no profit in the last twelve months, so this method cannot value it."
+  const why = eps === null || eps <= 0 ? epsKey === "ttm" ? "The company has no profit in the last twelve months, so this method cannot value it from past results." : "Analysts expect no profit in this year, so this method cannot value it."
     : growth === null || growth <= 0 ? "There is no positive growth rate to use. Pick another measure or type your own." : "Type a P/E above zero.";
 
   return (
@@ -137,7 +164,7 @@ function StickerCard({ r, years }: { r: Report; years: Period[] }) {
         <h4>Sticker Price</h4>
         <table>
           <tbody>
-            <tr><th scope="row">Current EPS (Last 12 Months)</th><td>{p(eps)}</td></tr>
+            <tr><th scope="row">{{ ttm: "Current EPS (Last 12 Months)", eps0: "EPS This Year (Analysts)", eps1: "EPS Next Year (Analysts)" }[epsKey]}</th><td>{p(eps)}</td></tr>
             <tr><th scope="row"><label htmlFor="r1-growth">Growth Rate, %</label></th><td><input id="r1-growth" inputMode="decimal" value={typedGrowth ?? (growth === null ? "" : (growth * 100).toFixed(1))} onChange={(e) => setTypedGrowth(e.target.value)} /></td></tr>
             <tr><th scope="row"><label htmlFor="r1-pe">Future P/E</label></th><td><input id="r1-pe" inputMode="decimal" value={typedPe ?? (pe === null ? "" : pe.toFixed(1))} onChange={(e) => setTypedPe(e.target.value)} /></td></tr>
             <tr><th scope="row">Minimum Yearly Return</th><td>{pct(MIN_RETURN, 0)}</td></tr>
@@ -153,22 +180,38 @@ function StickerCard({ r, years }: { r: Report; years: Period[] }) {
         {!s && <p className="error" role="status">{why}</p>}
       </div>
       <div>
-        <h4>Which Growth Rate?</h4>
-        <p>Growth is the assumption that matters most. Pick a measure, or type your own number in the card.</p>
-        <div className="da-choices" role="group" aria-label="Growth measure">
-          {([["median", "Median of all"], ...MEASURES] as [Basis, string][]).filter(([key]) => key !== "fcf" || !r.financial).map(([key, name]) => (
-            <button key={key} type="button" aria-pressed={typedGrowth === null && basis === key} disabled={choices[key].rate === null}
-              onClick={() => { setBasis(key); setTypedGrowth(null); setTypedPe(null); }}>
-              <span>{titleCase(name)}</span><b>{pct(choices[key].rate)}</b><small>{choices[key].rate === null ? "not defined" : key === "median" && choices[key].span === 5 ? "5 or 10 years" : `${choices[key].span} years`}</small>
-            </button>
-          ))}
-        </div>
+        <h4>Choose the Numbers</h4>
+        <p>Click a number to put it in the table, or type your own there. Growth is the assumption that matters most.</p>
+        <Choices title="Growth in the Past" list={past} show={pct} chosen={typedGrowth === null ? growthKey : null} choose={(key) => { setGrowthKey(key); setTypedGrowth(null); }} />
+        <Choices title={<>Growth Expected by <Learn id="analyst-estimates">Analysts</Learn></>} list={forecasts} show={pct} chosen={typedGrowth === null ? growthKey : null} choose={(key) => { setGrowthKey(key); setTypedGrowth(null); }} />
+        <Choices title="Future P/E" list={multiples} show={(v) => num(v, 1)} chosen={typedPe === null ? peKey : null} choose={(key) => { setPeKey(key); setTypedPe(null); }} />
+        <Choices title="Starting EPS" list={profits} show={p} chosen={epsKey} choose={setEpsKey} />
+        {growth !== null && growth > FAST_GROWTH && (
+          <p className="watch"><strong>High growth:</strong> this assumes {pct(growth)} a year for ten years. Very few companies grow faster than {pct(FAST_GROWTH, 0)} for that long, and the sticker price is very sensitive to it.</p>
+        )}
         <ul>
-          <li>Growth above {pct(MAX_GROWTH, 0)} is cut to {pct(MAX_GROWTH, 0)}, because very few companies keep it up for ten years. You can type a higher number.</li>
-          <li>The future P/E is the lower of twice the growth rate{growth !== null && growth > 0 ? ` (${num(growth * 200, 1)})` : ""} and the usual P/E of the past years{usualPe === null ? ", which is not available here" : ` (${num(usualPe, 1)})`}.</li>
+          <li>The table starts from {firstBasis(choices) === "bvps" ? "the growth of book value per share" : "the median growth, because book value per share is negative or did not grow"}, and a future P/E of twice the growth rate.</li>
+          <li>A forecast for one year is not a rate for ten years. After a very weak or very strong year it can be far from normal.</li>
           <li>Large buybacks shrink book value, so for such companies the book value rate says little about the business.</li>
         </ul>
       </div>
     </div>
+  );
+}
+
+interface Choice { key: string; name: string; value: N; note: string }
+
+function Choices({ title, list, show, chosen, choose }: { title: ReactNode; list: Choice[]; show: (v: N) => string; chosen: string | null; choose: (key: string) => void }) {
+  return (
+    <fieldset className="da-group">
+      <legend>{title}</legend>
+      <div className="da-choices">
+        {list.map((c) => (
+          <button key={c.key} type="button" aria-pressed={chosen === c.key} disabled={c.value === null} onClick={() => choose(c.key)}>
+            <span>{titleCase(c.name)}</span><b>{show(c.value)}</b><small>{c.value === null ? "no data" : c.note}</small>
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }

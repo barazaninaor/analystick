@@ -460,6 +460,7 @@ def build(symbol: str) -> dict[str, Any]:
     diluted = max(shares_now, average) if average and average < 1.15 * shares_now else shares_now
 
     analysts = analyst_section(raw_analysts, ttm, years[-1], info, trading, scale, price)
+    analysts["eps_next_5y"] = sources.parse_number(((finviz or {}).get("table") or {}).get("EPS next 5Y"))
     forward_eps = next((r["eps"] for r in analysts["estimates"] if r["label"] == "Next year" and r["eps"]), None)
     if forward_eps is None and fx == 1 and scale == 1:
         forward_eps = num(info.get("forwardEps"))
@@ -620,7 +621,7 @@ def links(symbol: str, cik: int | None) -> list[dict[str, str]]:
 
 
 def analyze(symbol: str) -> dict[str, Any]:
-    return cached(f"analysis:v2:{symbol}", HOUR / 2, lambda: build(symbol), stale_ok=False)
+    return cached(f"analysis:v3:{symbol}", HOUR / 2, lambda: build(symbol), stale_ok=False)
 
 
 ADJUSTABLE = {

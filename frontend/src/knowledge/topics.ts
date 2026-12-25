@@ -706,7 +706,7 @@ export const GROUPS: Group[] = [
         summary: "What could you pay today and still earn 15% a year for ten years?",
         points: [
           "Start from today's earnings per share and grow them for ten years.",
-          "Multiply by a future P/E: the lower of twice the growth rate and the P/E the market usually paid for this company.",
+          "Multiply by a future P/E: twice the growth rate, so 12% growth gives a P/E of 24.",
           "Discount that future price by 15% a year for ten years. The result is the sticker price.",
           "The margin of safety price is half of the sticker price.",
           "Payback time counts the years until the growing yearly profits add up to the price you pay. Town looks for about eight years or less.",
@@ -715,10 +715,11 @@ export const GROUPS: Group[] = [
         read: ["EPS 2, growth 10%, P/E 20: future EPS 5.19, future price 103.75, sticker price 25.65, margin of safety price 12.82."],
         pitfalls: [
           "Growth works twice, on the profit and on the P/E. From 10% to 15% growth the sticker price rises by more than double.",
+          "Very few companies grow faster than 15% a year for ten years. With a higher rate the sticker price becomes huge and says little.",
           "The method does not see debt, buybacks or falling margins. Compare it with the cash-flow model.",
           "15% a year is a demanding return, so good companies usually trade above their sticker price.",
         ],
-        here: "The growth rate starts from the median of the ten-year growth rates and is cut at 15%. The cut is this site's choice. You can pick another measure or type your own growth and P/E.",
+        here: "The growth rate starts from the ten-year growth of book value per share, and the future P/E is twice that rate. If book value is negative or shrinking, the median of the growth rates is used. Beside the table you can pick other rates, analyst forecasts, another EPS or another P/E, or you can type your own.",
         sources: ["rule-one-workbook"],
       },
       {

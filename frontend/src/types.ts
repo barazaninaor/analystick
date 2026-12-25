@@ -99,7 +99,7 @@ export interface Report {
   };
   graham: Check[];
   analysts: {
-    next_12m: N; next_year: N; estimates: Estimate[]; surprises: { quarter: string | null; actual: N; estimate: N; surprise: N }[];
+    next_12m: N; next_year: N; eps_next_5y: N; estimates: Estimate[]; surprises: { quarter: string | null; actual: N; estimate: N; surprise: N }[];
     recommendations: null | Record<"strongBuy" | "buy" | "hold" | "sell" | "strongSell", N>;
     target: { mean: N; low: N; high: N; count: N; upside: N };
   };

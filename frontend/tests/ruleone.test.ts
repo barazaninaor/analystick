@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cagr, changes, fcfToDebt, futurePe, growthChoices, simpleRoic, stickerPrice } from "../src/ruleone.ts";
+import { cagr, changes, fcfToDebt, firstBasis, futurePe, growthChoices, simpleRoic, stickerPrice } from "../src/ruleone.ts";
 import type { Period } from "../src/types.ts";
 
 const near = (a: number | null, b: number, by = 1e-9) => assert.ok(a !== null && Math.abs(a - b) < by, `${a} is not ${b}`);
@@ -19,7 +19,7 @@ test("a negative start or end has no growth rate, and signs stay right", () => {
 });
 
 test("sticker price by hand: EPS 2, growth 10%, P/E 20", () => {
-  const s = stickerPrice(2, 0.1, futurePe(0.1, 30), 40)!;
+  const s = stickerPrice(2, 0.1, futurePe(0.1), 40)!;
   near(s.futureEps, 5.187485, 1e-6);
   near(s.futurePrice, 103.7497, 1e-4);
   near(s.sticker, 25.6454, 1e-3);
@@ -27,10 +27,9 @@ test("sticker price by hand: EPS 2, growth 10%, P/E 20", () => {
   assert.ok(s.payback! > 10 && s.payback! < 11); // 2.2 + 2.42 + ... reaches 40 during year 11
 });
 
-test("the usual P/E limits the future P/E", () => {
-  assert.equal(futurePe(0.15, 18), 18);
-  near(futurePe(0.08, 25), 16);
-  near(futurePe(0.08, null), 16);
+test("the future P/E is twice the growth rate, without a limit", () => {
+  near(futurePe(0.08), 16);
+  near(futurePe(0.303), 60.6);
 });
 
 test("no sticker price without profit or growth", () => {
@@ -44,6 +43,9 @@ test("negative book value does not break the growth estimate", () => {
   const g = growthChoices(years);
   assert.equal(g.bvps.rate, null);
   near(g.median.rate, 0.08);
+  assert.equal(firstBasis(g), "median");
+  assert.equal(firstBasis({ ...g, bvps: { rate: 0.303 } }), "bvps");
+  assert.equal(firstBasis({ ...g, bvps: { rate: -0.05 } }), "median");
   assert.equal(g.median.span, 10);
 });
 
